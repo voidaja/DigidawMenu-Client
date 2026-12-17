@@ -7,10 +7,12 @@
   "authors": ["Digidaw"],
   "environment": "client",
   "entrypoints": {
-    "client": ["id.digidaw.menu.client.DigidawMenuClient"]
+    "client": [
+      "id.digidaw.menu.client.DigidawMenuClient"
+    ]
   },
   "depends": {
-    "fabricloader": ">=0.19.5",
+    "fabricloader": ">=0.19.3",
     "minecraft": "26.3",
     "java": ">=25",
     "fabric-api": "*"
