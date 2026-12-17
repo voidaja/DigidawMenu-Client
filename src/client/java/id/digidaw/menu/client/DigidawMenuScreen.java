@@ -5,6 +5,8 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.components.PlayerFaceExtractor;
+import net.minecraft.resources.Identifier;
 import net.minecraft.network.chat.Component;
 
 import java.lang.reflect.Method;
@@ -19,6 +21,9 @@ import java.util.regex.Pattern;
  */
 public final class DigidawMenuScreen extends Screen {
     private String page = "MAIN";
+    private int openTicks = 0;
+    private static final Identifier BUTTON_TEXTURE = Identifier.fromNamespaceAndPath(
+            "digidawmenu", "textures/gui/blue_button.png");
     private int panelX, panelY, panelW, buttonH, gap;
     private int profileY, dailyY, passY, milestoneY, bottomY;
 
@@ -33,6 +38,7 @@ public final class DigidawMenuScreen extends Screen {
 
     @Override
     protected void init() {
+        openTicks = 0;
         clearWidgets();
         if (!"MAIN".equals(page)) {
             addRenderableWidget(Button.builder(Component.empty(), b -> {
@@ -89,23 +95,18 @@ public final class DigidawMenuScreen extends Screen {
     private void drawPixelButton(GuiGraphicsExtractor g, int x, int y, int w, int h,
                                  String label, String icon, int mouseX, int mouseY) {
         boolean hover = mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h;
-        int edge = hover ? 0xFFB8F5FF : 0xFF35BFFF;
-        g.fill(x - 2, y - 2, x + w + 2, y + h + 2, 0xFF06172F);
-        g.fill(x, y, x + w, y + h, edge);
-        g.fill(x + 4, y + 4, x + w - 4, y + h - 4, 0xFF0755A5);
-        g.fill(x + 7, y + 7, x + w - 7, y + h - 7, 0xFF0878D8);
-        // Diagonal highlight bands create a layered, game-button appearance.
-        int bandW = Math.max(18, w / 9);
-        g.fill(x + w / 3, y + 5, x + w / 3 + bandW, y + h - 5, 0x5539B9FF);
-        g.fill(x + w / 3 + bandW + 7, y + 5,
-                x + w / 3 + bandW + 12, y + h - 5, 0x4439B9FF);
-        g.fill(x + 10, y + 10, x + 17, y + 17, 0xFF65D8FF);
-        g.fill(x + w - 18, y + h - 17, x + w - 10, y + h - 10, 0xFF65D8FF);
+        // Real PNG pixel-art texture with beveled cyan border and diagonal highlights.
+        g.blit(BUTTON_TEXTURE, x, y, x + w, y + h, 0.0F, 1.0F, 0.0F, 1.0F);
+        if (hover) g.fill(x + 5, y + 5, x + w - 5, y + 9, 0x66D7FAFF);
+        g.fill(x + w / 3, y + 8, x + w / 3 + 3, y + h - 8, 0x6635C7FF);
+        g.centeredText(font, icon, x + w / 6, y + h / 2 - 9, 0xFFBDEFFF);
+        g.centeredText(font, label, x + (w * 3 / 5), y + h / 2 - 5, 0xFFF1FAFF);
+    }
 
-        int iconX = x + Math.max(18, w / 12);
-        int iconY = y + h / 2;
-        g.centeredText(font, icon, iconX + 30, iconY - 9, 0xFFBDEFFF);
-        g.text(font, label, x + w / 2, y + h / 2 - 5, 0xFFF1FAFF, true);
+    @Override
+    public void tick() {
+        super.tick();
+        if (openTicks < 8) openTicks++;
     }
 
     @Override
@@ -148,31 +149,36 @@ public final class DigidawMenuScreen extends Screen {
             String rankText = rankMatcher.find() ? rankMatcher.group(1) : "DIGIDAW SERIES";
 
             int headerH = 66;
-            g.fill(panelX - 2, panelY - 2, panelX + panelW + 2,
+            int slide = Math.max(0, 28 - openTicks * 4);
+            int hx = panelX + slide;
+            g.fill(hx - 2, panelY - 2, hx + panelW + 2,
                     panelY + headerH + 2, 0xFF06172F);
-            g.fill(panelX, panelY, panelX + panelW, panelY + headerH, 0xFF0755A5);
-            g.fill(panelX + 4, panelY + 4, panelX + panelW - 4,
+            g.fill(hx, panelY, hx + panelW, panelY + headerH, 0xFF0755A5);
+            g.fill(hx + 4, panelY + 4, hx + panelW - 4,
                     panelY + headerH - 4, 0xFF0A2444);
-            // Avatar frame; the actual 3D skin is displayed prominently on the left.
-            g.fill(panelX + 10, panelY + 9, panelX + 58, panelY + 57, 0xFF32BFFF);
-            g.fill(panelX + 14, panelY + 13, panelX + 54, panelY + 53, 0xFF0B315C);
-            g.centeredText(font, playerName.substring(0, 1).toUpperCase(),
-                    panelX + 34, panelY + 24, 0xFFFFFFFF);
-            g.text(font, playerName, panelX + 72, panelY + 13, 0xFFFFFFFF, true);
+            // Use the active Minecraft PlayerSkin. SkinRestorer's texture is already
+            // delivered in this profile, so head and 3D body stay in sync.
+            g.fill(hx + 9, panelY + 8, hx + 59, panelY + 58, 0xFF32BFFF);
+            g.fill(hx + 13, panelY + 12, hx + 55, panelY + 54, 0xFF0B315C);
+            if (minecraft.player != null) {
+                PlayerFaceExtractor.extractRenderState(g, minecraft.player.getSkin(),
+                        hx + 14, panelY + 13, 40);
+            }
+            g.text(font, playerName, hx + 72, panelY + 13, 0xFFFFFFFF, true);
             g.text(font, levelText + "  [" + rankText + "]",
-                    panelX + 72, panelY + 37, 0xFF62B8FF, true);
+                    hx + 72, panelY + 37, 0xFF62B8FF, true);
 
-            drawPixelButton(g, panelX, profileY, panelW, buttonH,
+            drawPixelButton(g, panelX + slide, profileY, panelW, buttonH,
                     "PROFILE", "P", mouseX, mouseY);
-            drawPixelButton(g, panelX, dailyY, panelW, buttonH,
+            drawPixelButton(g, panelX + slide, dailyY, panelW, buttonH,
                     "DAILY QUEST", "✓", mouseX, mouseY);
-            drawPixelButton(g, panelX, passY, panelW, buttonH,
+            drawPixelButton(g, panelX + slide, passY, panelW, buttonH,
                     "LEVEL PASS", "★", mouseX, mouseY);
-            drawPixelButton(g, panelX, milestoneY, panelW, buttonH,
+            drawPixelButton(g, panelX + slide, milestoneY, panelW, buttonH,
                     "MILESTONE", "🏆", mouseX, mouseY);
-            drawPixelButton(g, panelX, bottomY, panelW / 2 - 5, buttonH - 8,
+            drawPixelButton(g, panelX + slide, bottomY, panelW / 2 - 5, buttonH - 8,
                     "RANKING", "♛", mouseX, mouseY);
-            drawPixelButton(g, panelX + panelW / 2 + 5, bottomY,
+            drawPixelButton(g, panelX + panelW / 2 + 5 + slide, bottomY,
                     panelW / 2 - 5, buttonH - 8, "MAIL", "✉", mouseX, mouseY);
 
             g.text(font, "DIGIDAW SERIES  •  PROFILE  •  QUESTS  •  PROGRESSION",
