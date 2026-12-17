@@ -47,7 +47,8 @@ public final class DigidawMenuScreen extends Screen {
 
         panelW = Math.min(520, Math.max(330, width * 34 / 100));
         panelX = width - panelW - Math.max(28, width / 40);
-        // Keep the identity card near the top edge, like the supplied reference.\n        panelY = 24;
+        // Keep the identity card near the top edge, like the supplied reference.
+        panelY = 24;
         buttonH = Math.max(54, Math.min(78, height / 10));
         gap = Math.max(10, buttonH / 5);
 
