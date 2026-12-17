@@ -50,7 +50,7 @@ public final class DigidawMenuScreen extends Screen {
 
         panelW = Math.min(520, Math.max(330, width * 34 / 100));
         panelX = width - panelW - Math.max(28, width / 40);
-        panelY = Math.max(92, height / 2 - 205);
+        panelY = Math.max(64, height / 2 - 225);
         buttonH = Math.max(54, Math.min(78, height / 10));
         gap = Math.max(10, buttonH / 5);
 
@@ -181,8 +181,6 @@ public final class DigidawMenuScreen extends Screen {
             drawPixelButton(g, panelX + panelW / 2 + 5 + slide, bottomY,
                     panelW / 2 - 5, buttonH - 8, "MAIL", "✉", mouseX, mouseY);
 
-            g.text(font, "DIGIDAW SERIES  •  PROFILE  •  QUESTS  •  PROGRESSION",
-                    38, height - 31, 0xFF9DEDEA, true);
         } else {
             g.centeredText(font, page, width / 2, height / 2 - 30, 0xFFFFFFFF);
             g.centeredText(font, "Halaman ini akan terhubung ke sistem plugin server.",
