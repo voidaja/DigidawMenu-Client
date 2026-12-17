@@ -6,7 +6,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.components.PlayerFaceExtractor;
-import net.minecraft.resources.Identifier;
 import net.minecraft.network.chat.Component;
 
 import java.lang.reflect.Method;
@@ -22,8 +21,6 @@ import java.util.regex.Pattern;
 public final class DigidawMenuScreen extends Screen {
     private String page = "MAIN";
     private int openTicks = 0;
-    private static final Identifier BUTTON_TEXTURE = Identifier.fromNamespaceAndPath(
-            "digidawmenu", "textures/gui/blue_button.png");
     private int panelX, panelY, panelW, buttonH, gap;
     private int profileY, dailyY, passY, milestoneY, bottomY;
 
@@ -50,7 +47,7 @@ public final class DigidawMenuScreen extends Screen {
 
         panelW = Math.min(520, Math.max(330, width * 34 / 100));
         panelX = width - panelW - Math.max(28, width / 40);
-        panelY = Math.max(92, height / 2 - 205);
+        // Keep the identity card near the top edge, like the supplied reference.\n        panelY = 24;
         buttonH = Math.max(54, Math.min(78, height / 10));
         gap = Math.max(10, buttonH / 5);
 
@@ -95,10 +92,29 @@ public final class DigidawMenuScreen extends Screen {
     private void drawPixelButton(GuiGraphicsExtractor g, int x, int y, int w, int h,
                                  String label, String icon, int mouseX, int mouseY) {
         boolean hover = mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h;
-        // Real PNG pixel-art texture with beveled cyan border and diagonal highlights.
-        g.blit(BUTTON_TEXTURE, x, y, x + w, y + h, 0.0F, 1.0F, 0.0F, 1.0F);
-        if (hover) g.fill(x + 5, y + 5, x + w - 5, y + 9, 0x66D7FAFF);
-        g.fill(x + w / 3, y + 8, x + w / 3 + 3, y + h - 8, 0x6635C7FF);
+        // Draw the pixel-art button directly with GUI primitives. This avoids a
+        // missing texture (the magenta/black checkerboard) on different clients.
+        int edge = hover ? 0xFF8BEFFF : 0xFF39BFFF;
+        int face = hover ? 0xFF1688E8 : 0xFF075CB8;
+        g.fill(x, y, x + w, y + h, 0xFF03142D);
+        g.fill(x + 2, y + 2, x + w - 2, y + h - 2, edge);
+        g.fill(x + 5, y + 5, x + w - 5, y + h - 5, 0xFF06336F);
+        g.fill(x + 8, y + 8, x + w - 8, y + h - 8, face);
+        // Dark lower bevel and bright upper bevel give the panel depth.
+        g.fill(x + 8, y + 8, x + w - 8, y + 11, 0x885FE5FF);
+        g.fill(x + 8, y + h - 11, x + w - 8, y + h - 8, 0xAA031C48);
+        // Stepped diagonal highlights on the icon side, in the same blue palette.
+        int band = Math.max(5, w / 18);
+        for (int i = 0; i < 5; i++) {
+            int bx = x + w / 3 - band + i * (band / 2 + 2);
+            int by = y + 7 + i * 3;
+            g.fill(bx, by, bx + band, y + h - 7 - i * 3, 0x443EC9FF);
+        }
+        // Small square pixel accents in opposite corners.
+        g.fill(x + 10, y + 10, x + 16, y + 16, 0xFF8DEBFF);
+        g.fill(x + w - 16, y + h - 16, x + w - 10, y + h - 10, 0xFF8DEBFF);
+        g.fill(x + 7, y + 7, x + 11, y + 11, 0xFFFFFFFF);
+        g.fill(x + w - 11, y + h - 11, x + w - 7, y + h - 7, 0xFFFFFFFF);
         g.centeredText(font, icon, x + w / 6, y + h / 2 - 9, 0xFFBDEFFF);
         g.centeredText(font, label, x + (w * 3 / 5), y + h / 2 - 5, 0xFFF1FAFF);
     }
@@ -181,8 +197,6 @@ public final class DigidawMenuScreen extends Screen {
             drawPixelButton(g, panelX + panelW / 2 + 5 + slide, bottomY,
                     panelW / 2 - 5, buttonH - 8, "MAIL", "✉", mouseX, mouseY);
 
-            g.text(font, "DIGIDAW SERIES  •  PROFILE  •  QUESTS  •  PROGRESSION",
-                    38, height - 31, 0xFF9DEDEA, true);
         } else {
             g.centeredText(font, page, width / 2, height / 2 - 30, 0xFFFFFFFF);
             g.centeredText(font, "Halaman ini akan terhubung ke sistem plugin server.",
