@@ -27,7 +27,7 @@ public final class DigidawMenuClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenu.consumeClick()) {
                 if (client.player != null) {
-                    client.setScreen(new DigidawMenuScreen());
+                    client.gui.setScreen(new DigidawMenuScreen());
                 }
             }
         });
