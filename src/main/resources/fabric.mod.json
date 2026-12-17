@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "digidawmenu",
+  "version": "${version}",
+  "name": "DigidawMenu",
+  "description": "Full-screen cyan RPG menu for DigidawMenu servers.",
+  "authors": ["Digidaw"],
+  "environment": "client",
+  "entrypoints": {
+    "client": ["id.digidaw.menu.client.DigidawMenuClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
