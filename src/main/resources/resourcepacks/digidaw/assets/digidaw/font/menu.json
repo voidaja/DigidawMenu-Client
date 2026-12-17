@@ -1,0 +1,268 @@
+{
+ "providers": [
+  {
+   "type": "bitmap",
+   "file": "digidaw:font/menu_sub.png",
+   "ascent": 13,
+   "height": 125,
+   "chars": [
+    "\ue001"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "digidaw:font/hud_0_0.png",
+   "ascent": -4,
+   "height": 214,
+   "chars": [
+    "\ue200"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "digidaw:font/hud_0_1.png",
+   "ascent": -4,
+   "height": 214,
+   "chars": [
+    "\ue201"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "digidaw:font/hud_0_2.png",
+   "ascent": -4,
+   "height": 214,
+   "chars": [
+    "\ue202"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "digidaw:font/hud_0_3.png",
+   "ascent": -4,
+   "height": 214,
+   "chars": [
+    "\ue203"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "digidaw:font/hud_0_4.png",
+   "ascent": -4,
+   "height": 214,
+   "chars": [
+    "\ue204"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "digidaw:font/hud_0_5.png",
+   "ascent": -4,
+   "height": 214,
+   "chars": [
+    "\ue205"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "digidaw:font/hud_font.png",
+   "ascent": -7,
+   "height": 8,
+   "chars": [
+    "\ue300\ue301\ue302\ue303\ue304\ue305\ue306\ue307\ue308\ue309\ue30a\ue30b\ue30c\ue30d\ue30e\ue30f",
+    "\ue310\ue311\ue312\ue313\ue314\ue315\ue316\ue317\ue318\ue319\ue31a\ue31b\ue31c\ue31d\ue31e\ue31f",
+    "\ue320\ue321\ue322\ue323\ue324\ue325\ue326\ue327\ue328\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "digidaw:font/hud_font.png",
+   "ascent": -17,
+   "height": 8,
+   "chars": [
+    "\ue340\ue341\ue342\ue343\ue344\ue345\ue346\ue347\ue348\ue349\ue34a\ue34b\ue34c\ue34d\ue34e\ue34f",
+    "\ue350\ue351\ue352\ue353\ue354\ue355\ue356\ue357\ue358\ue359\ue35a\ue35b\ue35c\ue35d\ue35e\ue35f",
+    "\ue360\ue361\ue362\ue363\ue364\ue365\ue366\ue367\ue368\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "digidaw:font/hud_1_0.png",
+   "ascent": 2,
+   "height": 342,
+   "chars": [
+    "\ue208"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "digidaw:font/hud_1_1.png",
+   "ascent": 2,
+   "height": 342,
+   "chars": [
+    "\ue209"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "digidaw:font/hud_1_2.png",
+   "ascent": 2,
+   "height": 342,
+   "chars": [
+    "\ue20a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "digidaw:font/hud_1_3.png",
+   "ascent": 2,
+   "height": 342,
+   "chars": [
+    "\ue20b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "digidaw:font/hud_1_4.png",
+   "ascent": 2,
+   "height": 342,
+   "chars": [
+    "\ue20c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "digidaw:font/hud_1_5.png",
+   "ascent": 2,
+   "height": 342,
+   "chars": [
+    "\ue20d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "digidaw:font/hud_font.png",
+   "ascent": -3,
+   "height": 16,
+   "chars": [
+    "\ue400\ue401\ue402\ue403\ue404\ue405\ue406\ue407\ue408\ue409\ue40a\ue40b\ue40c\ue40d\ue40e\ue40f",
+    "\ue410\ue411\ue412\ue413\ue414\ue415\ue416\ue417\ue418\ue419\ue41a\ue41b\ue41c\ue41d\ue41e\ue41f",
+    "\ue420\ue421\ue422\ue423\ue424\ue425\ue426\ue427\ue428\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "digidaw:font/hud_font.png",
+   "ascent": -22,
+   "height": 8,
+   "chars": [
+    "\ue440\ue441\ue442\ue443\ue444\ue445\ue446\ue447\ue448\ue449\ue44a\ue44b\ue44c\ue44d\ue44e\ue44f",
+    "\ue450\ue451\ue452\ue453\ue454\ue455\ue456\ue457\ue458\ue459\ue45a\ue45b\ue45c\ue45d\ue45e\ue45f",
+    "\ue460\ue461\ue462\ue463\ue464\ue465\ue466\ue467\ue468\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "digidaw:font/hud_2_0.png",
+   "ascent": 2,
+   "height": 428,
+   "chars": [
+    "\ue210"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "digidaw:font/hud_2_1.png",
+   "ascent": 2,
+   "height": 428,
+   "chars": [
+    "\ue211"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "digidaw:font/hud_2_2.png",
+   "ascent": 2,
+   "height": 428,
+   "chars": [
+    "\ue212"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "digidaw:font/hud_2_3.png",
+   "ascent": 2,
+   "height": 428,
+   "chars": [
+    "\ue213"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "digidaw:font/hud_2_4.png",
+   "ascent": 2,
+   "height": 428,
+   "chars": [
+    "\ue214"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "digidaw:font/hud_2_5.png",
+   "ascent": 2,
+   "height": 428,
+   "chars": [
+    "\ue215"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "digidaw:font/hud_font.png",
+   "ascent": -4,
+   "height": 16,
+   "chars": [
+    "\ue500\ue501\ue502\ue503\ue504\ue505\ue506\ue507\ue508\ue509\ue50a\ue50b\ue50c\ue50d\ue50e\ue50f",
+    "\ue510\ue511\ue512\ue513\ue514\ue515\ue516\ue517\ue518\ue519\ue51a\ue51b\ue51c\ue51d\ue51e\ue51f",
+    "\ue520\ue521\ue522\ue523\ue524\ue525\ue526\ue527\ue528\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "digidaw:font/hud_font.png",
+   "ascent": -24,
+   "height": 16,
+   "chars": [
+    "\ue540\ue541\ue542\ue543\ue544\ue545\ue546\ue547\ue548\ue549\ue54a\ue54b\ue54c\ue54d\ue54e\ue54f",
+    "\ue550\ue551\ue552\ue553\ue554\ue555\ue556\ue557\ue558\ue559\ue55a\ue55b\ue55c\ue55d\ue55e\ue55f",
+    "\ue560\ue561\ue562\ue563\ue564\ue565\ue566\ue567\ue568\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+   ]
+  },
+  {
+   "type": "space",
+   "advances": {
+    "\ue100": -1,
+    "\ue110": 1,
+    "\ue101": -2,
+    "\ue111": 2,
+    "\ue102": -4,
+    "\ue112": 4,
+    "\ue103": -8,
+    "\ue113": 8,
+    "\ue104": -16,
+    "\ue114": 16,
+    "\ue105": -32,
+    "\ue115": 32,
+    "\ue106": -64,
+    "\ue116": 64,
+    "\ue107": -128,
+    "\ue117": 128,
+    "\ue108": -256,
+    "\ue118": 256,
+    "\ue109": -512,
+    "\ue119": 512,
+    "\ue10a": -1024,
+    "\ue11a": 1024
+   }
+  }
+ ]
+}
