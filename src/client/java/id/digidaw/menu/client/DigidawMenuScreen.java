@@ -93,31 +93,68 @@ public final class DigidawMenuScreen extends Screen {
     private void drawPixelButton(GuiGraphicsExtractor g, int x, int y, int w, int h,
                                  String label, String icon, int mouseX, int mouseY) {
         boolean hover = mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h;
-        // Draw the pixel-art button directly with GUI primitives. This avoids a
-        // missing texture (the magenta/black checkerboard) on different clients.
-        int edge = hover ? 0xFF8BEFFF : 0xFF39BFFF;
-        int face = hover ? 0xFF1688E8 : 0xFF075CB8;
+        int edge = hover ? 0xFF9CEEFF : 0xFF42C9FF;
+        int face = hover ? 0xFF1689E8 : 0xFF0869C5;
+        g.fill(x + 3, y + 4, x + w + 3, y + h + 4, 0xCC020A1B);
         g.fill(x, y, x + w, y + h, 0xFF03142D);
         g.fill(x + 2, y + 2, x + w - 2, y + h - 2, edge);
-        g.fill(x + 5, y + 5, x + w - 5, y + h - 5, 0xFF06336F);
-        g.fill(x + 8, y + 8, x + w - 8, y + h - 8, face);
-        // Dark lower bevel and bright upper bevel give the panel depth.
-        g.fill(x + 8, y + 8, x + w - 8, y + 11, 0x885FE5FF);
-        g.fill(x + 8, y + h - 11, x + w - 8, y + h - 8, 0xAA031C48);
-        // Stepped diagonal highlights on the icon side, in the same blue palette.
+        g.fill(x + 6, y + 6, x + w - 6, y + h - 6, 0xFF06336F);
+        g.fill(x + 9, y + 9, x + w - 9, y + h - 9, face);
         int band = Math.max(5, w / 18);
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 4; i++) {
             int bx = x + w / 3 - band + i * (band / 2 + 2);
-            int by = y + 7 + i * 3;
-            g.fill(bx, by, bx + band, y + h - 7 - i * 3, 0x443EC9FF);
+            int by = y + 8 + i * 3;
+            g.fill(bx, by, bx + band, y + h - 8 - i * 3, 0x443ED4FF);
         }
-        // Small square pixel accents in opposite corners.
-        g.fill(x + 10, y + 10, x + 16, y + 16, 0xFF8DEBFF);
-        g.fill(x + w - 16, y + h - 16, x + w - 10, y + h - 10, 0xFF8DEBFF);
-        g.fill(x + 7, y + 7, x + 11, y + 11, 0xFFFFFFFF);
-        g.fill(x + w - 11, y + h - 11, x + w - 7, y + h - 7, 0xFFFFFFFF);
-        g.centeredText(font, icon, x + w / 6, y + h / 2 - 9, 0xFFBDEFFF);
+        g.fill(x + 10, y + 10, x + 17, y + 17, 0xFF9CEEFF);
+        g.fill(x + w - 17, y + h - 17, x + w - 10, y + h - 10, 0xFF9CEEFF);
+        g.fill(x + 8, y + 8, x + 12, y + 12, 0xFFFFFFFF);
+        g.fill(x + w - 12, y + h - 12, x + w - 8, y + h - 8, 0xFFFFFFFF);
+        int ix = x + Math.max(15, w / 6 - 19);
+        int iy = y + h / 2 - 19;
+        drawMenuIcon(g, icon, ix, iy);
         g.centeredText(font, label, x + (w * 3 / 5), y + h / 2 - 5, 0xFFF1FAFF);
+    }
+
+    private void drawMenuIcon(GuiGraphicsExtractor g, String kind, int x, int y) {
+        int c = 0xFFBDEFFF;
+        switch (kind) {
+            case "profile" -> {
+                g.fill(x + 13, y + 2, x + 27, y + 16, c);
+                g.fill(x + 8, y + 18, x + 32, y + 35, c);
+            }
+            case "daily" -> {
+                g.fill(x + 5, y + 16, x + 12, y + 23, c);
+                g.fill(x + 12, y + 23, x + 19, y + 30, c);
+                g.fill(x + 19, y + 16, x + 34, y + 30, c);
+                g.fill(x + 25, y + 8, x + 32, y + 16, c);
+            }
+            case "pass" -> {
+                g.fill(x + 7, y + 5, x + 32, y + 30, c);
+                g.fill(x + 12, y + 10, x + 27, y + 25, 0xFF07509C);
+                g.fill(x + 17, y + 11, x + 22, y + 24, c);
+                g.fill(x + 12, y + 16, x + 27, y + 21, c);
+            }
+            case "milestone" -> {
+                g.fill(x + 10, y + 4, x + 28, y + 24, c);
+                g.fill(x + 5, y + 7, x + 11, y + 21, c);
+                g.fill(x + 27, y + 7, x + 33, y + 21, c);
+                g.fill(x + 14, y + 24, x + 24, y + 29, c);
+                g.fill(x + 11, y + 29, x + 27, y + 34, c);
+            }
+            case "ranking" -> {
+                g.fill(x + 4, y + 22, x + 12, y + 34, c);
+                g.fill(x + 15, y + 14, x + 23, y + 34, c);
+                g.fill(x + 26, y + 6, x + 34, y + 34, c);
+                g.fill(x + 3, y + 34, x + 36, y + 38, 0xFF63C9FF);
+            }
+            case "mail" -> {
+                g.fill(x + 3, y + 9, x + 35, y + 31, c);
+                g.fill(x + 7, y + 13, x + 31, y + 27, 0xFF0A4E98);
+                g.fill(x + 5, y + 11, x + 19, y + 22, 0xFF8BDFFF);
+                g.fill(x + 19, y + 22, x + 33, y + 11, 0xFF8BDFFF);
+            }
+        }
     }
 
     @Override
@@ -129,8 +166,14 @@ public final class DigidawMenuScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         // Background first so it never dims the interactive buttons.
-        g.fill(0, 0, width, height, 0xE9081423);
-        g.fill(0, 0, width, height, 0x331E75B9);
+        g.fill(0, 0, width, height, 0xFF071426);
+        g.fill(0, 0, width, height, 0x33206CA8);
+        for (int gx = 24; gx < width; gx += 32) {
+            g.fill(gx, 20, gx + 1, height - 20, 0x1237A7D8);
+        }
+        for (int gy = 24; gy < height; gy += 32) {
+            g.fill(20, gy, width - 20, gy + 1, 0x102D9CCB);
+        }
         g.fill(14, 14, width - 14, 18, 0xFF20D8E5);
         g.fill(14, height - 18, width - 14, height - 14, 0xFF20D8E5);
         g.fill(14, 14, 18, height - 14, 0xFF20D8E5);
@@ -186,17 +229,17 @@ public final class DigidawMenuScreen extends Screen {
                     hx + 72, panelY + 37, 0xFF62B8FF, true);
 
             drawPixelButton(g, panelX + slide, profileY, panelW, buttonH,
-                    "PROFILE", "P", mouseX, mouseY);
+                    "PROFILE", "profile", mouseX, mouseY);
             drawPixelButton(g, panelX + slide, dailyY, panelW, buttonH,
-                    "DAILY QUEST", "✓", mouseX, mouseY);
+                    "DAILY QUEST", "daily", mouseX, mouseY);
             drawPixelButton(g, panelX + slide, passY, panelW, buttonH,
-                    "LEVEL PASS", "★", mouseX, mouseY);
+                    "LEVEL PASS", "pass", mouseX, mouseY);
             drawPixelButton(g, panelX + slide, milestoneY, panelW, buttonH,
-                    "MILESTONE", "🏆", mouseX, mouseY);
+                    "MILESTONE", "milestone", mouseX, mouseY);
             drawPixelButton(g, panelX + slide, bottomY, panelW / 2 - 5, buttonH - 8,
-                    "RANKING", "♛", mouseX, mouseY);
+                    "RANKING", "ranking", mouseX, mouseY);
             drawPixelButton(g, panelX + panelW / 2 + 5 + slide, bottomY,
-                    panelW / 2 - 5, buttonH - 8, "MAIL", "✉", mouseX, mouseY);
+                    panelW / 2 - 5, buttonH - 8, "MAIL", "mail", mouseX, mouseY);
 
         } else {
             g.centeredText(font, page, width / 2, height / 2 - 30, 0xFFFFFFFF);
