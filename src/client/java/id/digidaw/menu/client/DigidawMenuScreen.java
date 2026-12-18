@@ -73,9 +73,9 @@ public final class DigidawMenuScreen extends Screen {
         addButton(panelX, dailyY, panelW, buttonH, "DAILY QUEST");
         addButton(panelX, passY, panelW, buttonH, "LEVEL PASS");
         addButton(panelX, milestoneY, panelW, buttonH, "MILESTONE");
-        addButton(panelX, bottomY, panelW / 2 - 5, smallButtonH, "RANKING");
-        addButton(panelX + panelW / 2 + 5, bottomY,
-                panelW / 2 - 5, smallButtonH, "MAIL");
+        int rankingW = smallButtonH;
+        addButton(panelX + (panelW - rankingW) / 2, bottomY,
+                rankingW, smallButtonH, "RANKING");
     }
 
     private void addButton(int x, int y, int w, int h, String target) {
@@ -207,10 +207,9 @@ public final class DigidawMenuScreen extends Screen {
             drawTexture(g, MILESTONE_TEXTURE, panelX + slide, milestoneY,
                     panelW, buttonH, mouseX, mouseY);
 
-            drawSmallActionButton(g, panelX + slide, bottomY,
-                    panelW / 2 - 5, smallButtonH, "RANKING");
-            drawSmallActionButton(g, panelX + panelW / 2 + 5 + slide, bottomY,
-                    panelW / 2 - 5, smallButtonH, "MAIL");
+            int rankingW = smallButtonH;
+            drawSmallActionButton(g, panelX + (panelW - rankingW) / 2 + slide,
+                    bottomY, rankingW, smallButtonH, "RANKING");
         } else {
             g.centeredText(font, page, width / 2, height / 2 - 30, 0xFFFFFFFF);
             g.centeredText(font,
