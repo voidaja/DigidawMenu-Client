@@ -25,7 +25,7 @@ public final class DigidawMenuScreen extends Screen {
     private static final Identifier MILESTONE_TEXTURE = texture("milestone_button");
 
     private int panelX, panelY, panelW, buttonH, gap;
-    private int identityH, profileY, dailyY, passY, milestoneY, bottomY, smallButtonH;
+    private int identityW, identityX, identityH, profileY, dailyY, passY, milestoneY, bottomY, smallButtonH;
 
     private static final Pattern LEVEL_PATTERN =
             Pattern.compile("(?i)\\bLv\\.?\\s*(\\d+)");
@@ -58,7 +58,11 @@ public final class DigidawMenuScreen extends Screen {
         buttonH = Math.min(130, Math.max(72,
                 Math.min(panelW * 28 / 100, (height - 190) / 6)));
         gap = Math.max(8, buttonH / 11);
-        identityH = Math.max(72, panelW * 33 / 141);
+        // Give the nickname card extra horizontal room while keeping its right edge aligned
+        // with the menu buttons. This prevents the live avatar frame from being clipped.
+        identityW = panelW + Math.max(28, panelW * 14 / 100);
+        identityX = panelX - (identityW - panelW);
+        identityH = Math.max(72, identityW * 33 / 141);
         smallButtonH = Math.max(48, buttonH * 3 / 5);
 
         int totalH = identityH + 14 + buttonH * 4 + gap * 4 + smallButtonH;
@@ -129,8 +133,8 @@ public final class DigidawMenuScreen extends Screen {
     }
 
     private void drawIdentityCard(GuiGraphicsExtractor g, Minecraft minecraft,
-                                  int x, int y, int mouseX, int mouseY) {
-        drawTexture(g, NICKNAME_TEXTURE, x, y, panelW, identityH, mouseX, mouseY);
+                                  int x, int y, int cardW, int mouseX, int mouseY) {
+        drawTexture(g, NICKNAME_TEXTURE, x, y, cardW, identityH, mouseX, mouseY);
 
         String playerName = minecraft.getUser().getName();
         String identity = serverIdentity(minecraft);
@@ -144,8 +148,8 @@ public final class DigidawMenuScreen extends Screen {
         // Completely replace the sample portrait area baked into the card art.
         // Clearing the full tile (including its old frame) prevents a second
         // avatar border from showing behind the live player face.
-        int avatarLeft = x + panelW * 3 / 100;
-        int avatarRight = x + panelW * 25 / 100;
+        int avatarLeft = x + cardW * 3 / 100;
+        int avatarRight = x + cardW * 25 / 100;
         int avatarTop = y + identityH * 7 / 100;
         int avatarBottom = y + identityH * 93 / 100;
         g.fill(avatarLeft, avatarTop, avatarRight, avatarBottom, 0xFF061B3B);
@@ -161,17 +165,18 @@ public final class DigidawMenuScreen extends Screen {
                 avatarRight - 3, avatarBottom - 3, 0xFF24BDF2);
         if (minecraft.player != null) {
             int faceSize = identityH * 62 / 100;
+            int faceX = avatarLeft + (avatarRight - avatarLeft - faceSize) / 2;
+            int faceY = avatarTop + (avatarBottom - avatarTop - faceSize) / 2;
             PlayerFaceExtractor.extractRenderState(g, minecraft.player.getSkin(),
-                    x + panelW * 6 / 100, y + (identityH - faceSize) / 2,
-                    faceSize);
+                    faceX, faceY, faceSize);
         }
 
-        g.fill(x + panelW * 26 / 100, y + identityH * 15 / 100,
-                x + panelW * 91 / 100, y + identityH * 87 / 100, 0xFF09234A);
-        g.text(font, playerName, x + panelW * 28 / 100,
+        g.fill(x + cardW * 26 / 100, y + identityH * 15 / 100,
+                x + cardW * 91 / 100, y + identityH * 87 / 100, 0xFF09234A);
+        g.text(font, playerName, x + cardW * 28 / 100,
                 y + identityH * 25 / 100, 0xFFFFFFFF, true);
         g.text(font, levelText + "  [" + rankText + "]",
-                x + panelW * 28 / 100, y + identityH * 57 / 100,
+                x + cardW * 28 / 100, y + identityH * 57 / 100,
                 0xFF62B8FF, true);
     }
 
@@ -201,7 +206,7 @@ public final class DigidawMenuScreen extends Screen {
 
         if ("MAIN".equals(page)) {
             int slide = Math.max(0, 18 - openTicks * 3);
-            drawIdentityCard(g, minecraft, panelX + slide, panelY,
+            drawIdentityCard(g, minecraft, identityX + slide, panelY, identityW,
                     mouseX, mouseY);
 
             drawTexture(g, PROFILE_TEXTURE, panelX + slide, profileY,
