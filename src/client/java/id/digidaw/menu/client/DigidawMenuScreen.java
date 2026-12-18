@@ -73,7 +73,7 @@ public final class DigidawMenuScreen extends Screen {
         addButton(panelX, dailyY, panelW, buttonH, "DAILY QUEST");
         addButton(panelX, passY, panelW, buttonH, "LEVEL PASS");
         addButton(panelX, milestoneY, panelW, buttonH, "MILESTONE");
-        int rankingW = smallButtonH;
+        int rankingW = panelW * 72 / 100;
         addButton(panelX + (panelW - rankingW) / 2, bottomY,
                 rankingW, smallButtonH, "RANKING");
     }
@@ -141,20 +141,32 @@ public final class DigidawMenuScreen extends Screen {
         String rankText = rankMatcher.find()
                 ? rankMatcher.group(1) : "DIGIDAW SERIES";
 
-        // Replace the example avatar and sample text baked into nickname_card.png
-        // with the active client skin and live player information.
-        g.fill(x + panelW * 5 / 100, y + identityH * 16 / 100,
-                x + panelW * 22 / 100, y + identityH * 88 / 100, 0xFF0A2444);
+        // Completely replace the sample portrait area baked into the card art.
+        // Clearing the full tile (including its old frame) prevents a second
+        // avatar border from showing behind the live player face.
+        int avatarLeft = x + panelW * 3 / 100;
+        int avatarRight = x + panelW * 25 / 100;
+        int avatarTop = y + identityH * 7 / 100;
+        int avatarBottom = y + identityH * 93 / 100;
+        g.fill(avatarLeft, avatarTop, avatarRight, avatarBottom, 0xFF061B3B);
+        g.fill(avatarLeft + 3, avatarTop + 3,
+                avatarRight - 3, avatarBottom - 3, 0xFF0A2444);
+        g.fill(avatarLeft + 3, avatarTop + 3,
+                avatarRight - 3, avatarTop + 6, 0xFF24BDF2);
+        g.fill(avatarLeft + 3, avatarBottom - 6,
+                avatarRight - 3, avatarBottom - 3, 0xFF24BDF2);
+        g.fill(avatarLeft + 3, avatarTop + 3,
+                avatarLeft + 6, avatarBottom - 3, 0xFF24BDF2);
+        g.fill(avatarRight - 6, avatarTop + 3,
+                avatarRight - 3, avatarBottom - 3, 0xFF24BDF2);
         if (minecraft.player != null) {
             int faceSize = identityH * 62 / 100;
-            // Move the live skin face farther left inside the avatar frame,
-            // matching the approved preview and keeping clear of the nickname.
             PlayerFaceExtractor.extractRenderState(g, minecraft.player.getSkin(),
-                    x + panelW * 5 / 100, y + (identityH - faceSize) / 2,
+                    x + panelW * 6 / 100, y + (identityH - faceSize) / 2,
                     faceSize);
         }
 
-        g.fill(x + panelW * 25 / 100, y + identityH * 15 / 100,
+        g.fill(x + panelW * 26 / 100, y + identityH * 15 / 100,
                 x + panelW * 91 / 100, y + identityH * 87 / 100, 0xFF09234A);
         g.text(font, playerName, x + panelW * 28 / 100,
                 y + identityH * 25 / 100, 0xFFFFFFFF, true);
@@ -201,7 +213,7 @@ public final class DigidawMenuScreen extends Screen {
             drawTexture(g, MILESTONE_TEXTURE, panelX + slide, milestoneY,
                     panelW, buttonH, mouseX, mouseY);
 
-            int rankingW = smallButtonH;
+            int rankingW = panelW * 72 / 100;
             drawSmallActionButton(g, panelX + (panelW - rankingW) / 2 + slide,
                     bottomY, rankingW, smallButtonH, "RANKING");
         } else {
