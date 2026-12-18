@@ -191,11 +191,16 @@ public final class DigidawMenuScreen extends Screen {
                                    int mouseY, float delta) {
         Minecraft minecraft = Minecraft.getInstance();
         if ("MAIN".equals(page)) {
-            int stageRight = panelX - 24;
+            // Reserve a broad, unclipped preview area on the left. Keep the
+            // complete player model comfortably inside the available height;
+            // the smaller render scale leaves room for the helmet and held items.
             if (minecraft.player != null) {
-                int left = 42, right = Math.max(left + 100, stageRight - 10);
-                int top = 42, bottom = height - 36;
-                int size = Math.min(300, Math.max(120, (bottom - top) / 2));
+                int left = 24;
+                int right = Math.max(left + 120, panelX - 16);
+                int top = 24;
+                int bottom = height - 24;
+                int previewHeight = Math.max(1, bottom - top);
+                int size = Math.min(185, Math.max(110, previewHeight * 42 / 100));
                 InventoryScreen.extractEntityInInventoryFollowsMouse(
                         g, left, top, right, bottom, size, 0.0F,
                         (float) mouseX, (float) mouseY, minecraft.player);
