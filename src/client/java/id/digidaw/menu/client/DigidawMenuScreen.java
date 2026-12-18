@@ -91,7 +91,7 @@ public final class DigidawMenuScreen extends Screen {
 
     private void drawSmallActionButton(GuiGraphicsExtractor g, int x, int y,
                                        int w, int h, String label) {
-        // Clean native blue controls until dedicated Ranking/Mail artwork exists.
+        // Clean native blue controls until dedicated Ranking artwork exists.
         g.fill(x, y, x + w, y + h, 0xFF061B3B);
         g.fill(x + 3, y + 3, x + w - 3, y + h - 3, 0xFF0756A5);
         g.fill(x + 5, y + 5, x + w - 5, y + 8, 0x6639C9FF);
@@ -147,8 +147,10 @@ public final class DigidawMenuScreen extends Screen {
                 x + panelW * 22 / 100, y + identityH * 88 / 100, 0xFF0A2444);
         if (minecraft.player != null) {
             int faceSize = identityH * 62 / 100;
+            // Move the live skin face farther left inside the avatar frame,
+            // matching the approved preview and keeping clear of the nickname.
             PlayerFaceExtractor.extractRenderState(g, minecraft.player.getSkin(),
-                    x + panelW * 7 / 100, y + (identityH - faceSize) / 2,
+                    x + panelW * 5 / 100, y + (identityH - faceSize) / 2,
                     faceSize);
         }
 
