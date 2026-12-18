@@ -73,7 +73,7 @@ public final class DigidawMenuScreen extends Screen {
         addButton(panelX, dailyY, panelW, buttonH, "DAILY QUEST");
         addButton(panelX, passY, panelW, buttonH, "LEVEL PASS");
         addButton(panelX, milestoneY, panelW, buttonH, "MILESTONE");
-        int rankingW = smallButtonH;
+        int rankingW = panelW * 72 / 100;
         addButton(panelX + (panelW - rankingW) / 2, bottomY,
                 rankingW, smallButtonH, "RANKING");
     }
@@ -143,8 +143,8 @@ public final class DigidawMenuScreen extends Screen {
 
         // Replace the example avatar and sample text baked into nickname_card.png
         // with the active client skin and live player information.
-        g.fill(x + panelW * 5 / 100, y + identityH * 16 / 100,
-                x + panelW * 22 / 100, y + identityH * 88 / 100, 0xFF0A2444);
+        g.fill(x + panelW * 3 / 100, y + identityH * 10 / 100,
+                x + panelW * 24 / 100, y + identityH * 92 / 100, 0xFF0A2444);
         if (minecraft.player != null) {
             int faceSize = identityH * 62 / 100;
             PlayerFaceExtractor.extractRenderState(g, minecraft.player.getSkin(),
@@ -199,7 +199,7 @@ public final class DigidawMenuScreen extends Screen {
             drawTexture(g, MILESTONE_TEXTURE, panelX + slide, milestoneY,
                     panelW, buttonH, mouseX, mouseY);
 
-            int rankingW = smallButtonH;
+            int rankingW = panelW * 72 / 100;
             drawSmallActionButton(g, panelX + (panelW - rankingW) / 2 + slide,
                     bottomY, rankingW, smallButtonH, "RANKING");
         } else {
