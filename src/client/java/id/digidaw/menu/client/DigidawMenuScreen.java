@@ -61,8 +61,9 @@ public final class DigidawMenuScreen extends Screen {
         gap = Math.max(8, buttonH / 11);
         // Give the nickname card extra horizontal room while keeping its right edge aligned
         // with the menu buttons. This prevents the live avatar frame from being clipped.
-        identityW = panelW + Math.max(28, panelW * 14 / 100);
-        identityX = panelX - (identityW - panelW);
+        // Keep the identity card the same width as the menu buttons.
+        identityW = panelW;
+        identityX = panelX;
         identityH = Math.max(72, identityW * 111 / 474);
         smallButtonH = Math.max(48, buttonH * 3 / 5);
 
@@ -78,9 +79,9 @@ public final class DigidawMenuScreen extends Screen {
         addButton(panelX, dailyY, panelW, buttonH, "DAILY QUEST");
         addButton(panelX, passY, panelW, buttonH, "LEVEL PASS");
         addButton(panelX, milestoneY, panelW, buttonH, "MILESTONE");
-        int rankingW = panelW * 72 / 100;
-        addButton(panelX + (panelW - rankingW) / 2, bottomY,
-                rankingW, smallButtonH, "RANKING");
+        int rankingSize = smallButtonH;
+        addButton(panelX + (panelW - rankingSize) / 2, bottomY,
+                rankingSize, rankingSize, "RANKING");
     }
 
     private void addButton(int x, int y, int w, int h, String target) {
@@ -94,13 +95,10 @@ public final class DigidawMenuScreen extends Screen {
         addRenderableWidget(hitbox);
     }
 
-    private void drawSmallActionButton(GuiGraphicsExtractor g, int x, int y,
-                                       int w, int h, String label) {
-        // Use the crown artwork supplied for the Ranking control.
-        g.blit(RANKING_TEXTURE, x, y, x + h, y + h,
-                0.0F, 1.0F, 0.0F, 1.0F);
-        int textCenterX = x + h + (w - h) / 2;
-        g.centeredText(font, label, textCenterX, y + h / 2 - 4, 0xFFF1FAFF);
+    private void drawRankingButton(GuiGraphicsExtractor g, int x, int y, int size,
+                                   int mouseX, int mouseY) {
+        // The supplied crown button is the complete control: no extra label.
+        drawTexture(g, RANKING_TEXTURE, x, y, size, size, mouseX, mouseY);
     }
 
     private String serverIdentity(Minecraft minecraft) {
@@ -206,9 +204,9 @@ public final class DigidawMenuScreen extends Screen {
             drawTexture(g, MILESTONE_TEXTURE, panelX + slide, milestoneY,
                     panelW, buttonH, mouseX, mouseY);
 
-            int rankingW = panelW * 72 / 100;
-            drawSmallActionButton(g, panelX + (panelW - rankingW) / 2 + slide,
-                    bottomY, rankingW, smallButtonH, "RANKING");
+            int rankingSize = smallButtonH;
+            drawRankingButton(g, panelX + (panelW - rankingSize) / 2 + slide,
+                    bottomY, rankingSize, mouseX, mouseY);
         } else {
             g.centeredText(font, page, width / 2, height / 2 - 30, 0xFFFFFFFF);
             g.centeredText(font,
