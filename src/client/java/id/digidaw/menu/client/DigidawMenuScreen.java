@@ -23,7 +23,6 @@ public final class DigidawMenuScreen extends Screen {
     private static final Identifier DAILY_TEXTURE = texture("dailyquest_button");
     private static final Identifier PASS_TEXTURE = texture("levelpass_button");
     private static final Identifier MILESTONE_TEXTURE = texture("milestone_button");
-    private static final Identifier FALLBACK_TEXTURE = texture("blue_button");
 
     private int panelX, panelY, panelW, buttonH, gap;
     private int identityH, profileY, dailyY, passY, milestoneY, bottomY, smallButtonH;
@@ -80,10 +79,26 @@ public final class DigidawMenuScreen extends Screen {
     }
 
     private void addButton(int x, int y, int w, int h, String target) {
-        addRenderableWidget(Button.builder(Component.empty(), b -> {
+        Button hitbox = Button.builder(Component.empty(), b -> {
             page = target;
             rebuildWidgets();
-        }).bounds(x, y, w, h).build());
+        }).bounds(x, y, w, h).build();
+        // The menu owns all visuals. Keep vanilla Button chrome invisible so
+        // its background/border cannot show through transparent PNG pixels.
+        hitbox.setAlpha(0.0F);
+        addRenderableWidget(hitbox);
+    }
+
+    private void drawSmallActionButton(GuiGraphicsExtractor g, int x, int y,
+                                       int w, int h, String label) {
+        // Clean native blue controls until dedicated Ranking/Mail artwork exists.
+        g.fill(x, y, x + w, y + h, 0xFF061B3B);
+        g.fill(x + 3, y + 3, x + w - 3, y + h - 3, 0xFF0756A5);
+        g.fill(x + 5, y + 5, x + w - 5, y + 8, 0x6639C9FF);
+        g.fill(x + 5, y + h - 8, x + w - 5, y + h - 5, 0xFF24BDF2);
+        g.fill(x + 5, y + 5, x + 8, y + h - 5, 0xFF24BDF2);
+        g.fill(x + w - 8, y + 5, x + w - 5, y + h - 5, 0xFF24BDF2);
+        g.centeredText(font, label, x + w / 2, y + h / 2 - 4, 0xFFF1FAFF);
     }
 
     private String serverIdentity(Minecraft minecraft) {
@@ -192,19 +207,10 @@ public final class DigidawMenuScreen extends Screen {
             drawTexture(g, MILESTONE_TEXTURE, panelX + slide, milestoneY,
                     panelW, buttonH, mouseX, mouseY);
 
-            // Ranking and Mail artwork has not been supplied yet; keep these two
-            // smaller actions on the existing blue texture until their art arrives.
-            drawTexture(g, FALLBACK_TEXTURE, panelX + slide, bottomY,
-                    panelW / 2 - 5, smallButtonH, mouseX, mouseY);
-            drawTexture(g, FALLBACK_TEXTURE,
-                    panelX + panelW / 2 + 5 + slide, bottomY,
-                    panelW / 2 - 5, smallButtonH, mouseX, mouseY);
-            g.centeredText(font, "RANKING",
-                    panelX + panelW / 4 + slide, bottomY + smallButtonH / 2 - 4,
-                    0xFFF1FAFF);
-            g.centeredText(font, "MAIL",
-                    panelX + panelW * 3 / 4 + slide, bottomY + smallButtonH / 2 - 4,
-                    0xFFF1FAFF);
+            drawSmallActionButton(g, panelX + slide, bottomY,
+                    panelW / 2 - 5, smallButtonH, "RANKING");
+            drawSmallActionButton(g, panelX + panelW / 2 + 5 + slide, bottomY,
+                    panelW / 2 - 5, smallButtonH, "MAIL");
         } else {
             g.centeredText(font, page, width / 2, height / 2 - 30, 0xFFFFFFFF);
             g.centeredText(font,
