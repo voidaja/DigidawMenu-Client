@@ -19,7 +19,7 @@ public final class DigidawMenuScreen extends Screen {
     private int openTicks;
 
     private static final Identifier PROFILE_TEXTURE = texture("profile_button");
-    private static final Identifier NICKNAME_TEXTURE = texture("nickname_card");
+    private static final Identifier PROFILE_FRAME_TEXTURE = texture("profile_frame");
     private static final Identifier DAILY_TEXTURE = texture("dailyquest_button");
     private static final Identifier PASS_TEXTURE = texture("levelpass_button");
     private static final Identifier MILESTONE_TEXTURE = texture("milestone_button");
@@ -62,7 +62,7 @@ public final class DigidawMenuScreen extends Screen {
         // with the menu buttons. This prevents the live avatar frame from being clipped.
         identityW = panelW + Math.max(28, panelW * 14 / 100);
         identityX = panelX - (identityW - panelW);
-        identityH = Math.max(72, identityW * 33 / 141);
+        identityH = Math.max(72, identityW * 111 / 474);
         smallButtonH = Math.max(48, buttonH * 3 / 5);
 
         int totalH = identityH + 14 + buttonH * 4 + gap * 4 + smallButtonH;
@@ -134,7 +134,9 @@ public final class DigidawMenuScreen extends Screen {
 
     private void drawIdentityCard(GuiGraphicsExtractor g, Minecraft minecraft,
                                   int x, int y, int cardW, int mouseX, int mouseY) {
-        drawTexture(g, NICKNAME_TEXTURE, x, y, cardW, identityH, mouseX, mouseY);
+        // New supplied frame replaces the previous nickname card entirely.
+        // The PNG has transparent pixels outside the blue frame.
+        drawTexture(g, PROFILE_FRAME_TEXTURE, x, y, cardW, identityH, mouseX, mouseY);
 
         String playerName = minecraft.getUser().getName();
         String identity = serverIdentity(minecraft);
@@ -145,39 +147,22 @@ public final class DigidawMenuScreen extends Screen {
         String rankText = rankMatcher.find()
                 ? rankMatcher.group(1) : "DIGIDAW SERIES";
 
-        // Completely replace the sample portrait area baked into the card art.
-        // Clearing the full tile (including its old frame) prevents a second
-        // avatar border from showing behind the live player face.
-        int avatarLeft = x + cardW * 3 / 100;
-        int avatarRight = x + cardW * 25 / 100;
-        int avatarTop = y + identityH * 7 / 100;
-        int avatarBottom = y + identityH * 93 / 100;
-        g.fill(avatarLeft, avatarTop, avatarRight, avatarBottom, 0xFF061B3B);
-        g.fill(avatarLeft + 3, avatarTop + 3,
-                avatarRight - 3, avatarBottom - 3, 0xFF0A2444);
-        g.fill(avatarLeft + 3, avatarTop + 3,
-                avatarRight - 3, avatarTop + 6, 0xFF24BDF2);
-        g.fill(avatarLeft + 3, avatarBottom - 6,
-                avatarRight - 3, avatarBottom - 3, 0xFF24BDF2);
-        g.fill(avatarLeft + 3, avatarTop + 3,
-                avatarLeft + 6, avatarBottom - 3, 0xFF24BDF2);
-        g.fill(avatarRight - 6, avatarTop + 3,
-                avatarRight - 3, avatarBottom - 3, 0xFF24BDF2);
+        // Render the live face inside the empty portrait window, leaving
+        // the supplied cyan frame visible around all four edges.
         if (minecraft.player != null) {
-            int faceSize = identityH * 62 / 100;
-            int faceX = avatarLeft + (avatarRight - avatarLeft - faceSize) / 2;
-            int faceY = avatarTop + (avatarBottom - avatarTop - faceSize) / 2;
+            int faceSize = identityH * 70 / 100;
+            int faceX = x + cardW * 5 / 100;
+            int faceY = y + (identityH - faceSize) / 2;
             PlayerFaceExtractor.extractRenderState(g, minecraft.player.getSkin(),
                     faceX, faceY, faceSize);
         }
 
-        g.fill(x + cardW * 26 / 100, y + identityH * 15 / 100,
-                x + cardW * 91 / 100, y + identityH * 87 / 100, 0xFF09234A);
-        g.text(font, playerName, x + cardW * 28 / 100,
-                y + identityH * 25 / 100, 0xFFFFFFFF, true);
+        // Text sits directly on the supplied dark-blue nameplate.
+        g.text(font, playerName, x + cardW * 27 / 100,
+                y + identityH * 31 / 100, 0xFFFFFFFF, true);
         g.text(font, levelText + "  [" + rankText + "]",
-                x + cardW * 28 / 100, y + identityH * 57 / 100,
-                0xFF62B8FF, true);
+                x + cardW * 27 / 100, y + identityH * 62 / 100,
+                0xFF62E8FF, true);
     }
 
     @Override
