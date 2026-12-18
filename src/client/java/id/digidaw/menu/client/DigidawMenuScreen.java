@@ -23,7 +23,6 @@ public final class DigidawMenuScreen extends Screen {
     private static final Identifier DAILY_TEXTURE = texture("dailyquest_button");
     private static final Identifier PASS_TEXTURE = texture("levelpass_button");
     private static final Identifier MILESTONE_TEXTURE = texture("milestone_button");
-    private static final Identifier FALLBACK_TEXTURE = texture("blue_button");
 
     private int panelX, panelY, panelW, buttonH, gap;
     private int identityH, profileY, dailyY, passY, milestoneY, bottomY, smallButtonH;
@@ -74,16 +73,32 @@ public final class DigidawMenuScreen extends Screen {
         addButton(panelX, dailyY, panelW, buttonH, "DAILY QUEST");
         addButton(panelX, passY, panelW, buttonH, "LEVEL PASS");
         addButton(panelX, milestoneY, panelW, buttonH, "MILESTONE");
-        addButton(panelX, bottomY, panelW / 2 - 5, smallButtonH, "RANKING");
-        addButton(panelX + panelW / 2 + 5, bottomY,
-                panelW / 2 - 5, smallButtonH, "MAIL");
+        int rankingW = smallButtonH;
+        addButton(panelX + (panelW - rankingW) / 2, bottomY,
+                rankingW, smallButtonH, "RANKING");
     }
 
     private void addButton(int x, int y, int w, int h, String target) {
-        addRenderableWidget(Button.builder(Component.empty(), b -> {
+        Button hitbox = Button.builder(Component.empty(), b -> {
             page = target;
             rebuildWidgets();
-        }).bounds(x, y, w, h).build());
+        }).bounds(x, y, w, h).build();
+        // The menu owns all visuals. Keep vanilla Button chrome invisible so
+        // its background/border cannot show through transparent PNG pixels.
+        hitbox.setAlpha(0.0F);
+        addRenderableWidget(hitbox);
+    }
+
+    private void drawSmallActionButton(GuiGraphicsExtractor g, int x, int y,
+                                       int w, int h, String label) {
+        // Clean native blue controls until dedicated Ranking/Mail artwork exists.
+        g.fill(x, y, x + w, y + h, 0xFF061B3B);
+        g.fill(x + 3, y + 3, x + w - 3, y + h - 3, 0xFF0756A5);
+        g.fill(x + 5, y + 5, x + w - 5, y + 8, 0x6639C9FF);
+        g.fill(x + 5, y + h - 8, x + w - 5, y + h - 5, 0xFF24BDF2);
+        g.fill(x + 5, y + 5, x + 8, y + h - 5, 0xFF24BDF2);
+        g.fill(x + w - 8, y + 5, x + w - 5, y + h - 5, 0xFF24BDF2);
+        g.centeredText(font, label, x + w / 2, y + h / 2 - 4, 0xFFF1FAFF);
     }
 
     private String serverIdentity(Minecraft minecraft) {
@@ -155,17 +170,9 @@ public final class DigidawMenuScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX,
                                    int mouseY, float delta) {
-        g.fill(0, 0, width, height, 0xE9081423);
-        g.fill(0, 0, width, height, 0x331E75B9);
-        g.fill(14, 14, width - 14, 18, 0xFF20D8E5);
-        g.fill(14, height - 18, width - 14, height - 14, 0xFF20D8E5);
-        g.fill(14, 14, 18, height - 14, 0xFF20D8E5);
-        g.fill(width - 18, 14, width - 14, height - 14, 0xFF20D8E5);
-
         Minecraft minecraft = Minecraft.getInstance();
         if ("MAIN".equals(page)) {
             int stageRight = panelX - 24;
-            g.fill(28, 28, stageRight, height - 28, 0x33102035);
             if (minecraft.player != null) {
                 int left = 42, right = Math.max(left + 100, stageRight - 10);
                 int top = 42, bottom = height - 36;
@@ -192,19 +199,9 @@ public final class DigidawMenuScreen extends Screen {
             drawTexture(g, MILESTONE_TEXTURE, panelX + slide, milestoneY,
                     panelW, buttonH, mouseX, mouseY);
 
-            // Ranking and Mail artwork has not been supplied yet; keep these two
-            // smaller actions on the existing blue texture until their art arrives.
-            drawTexture(g, FALLBACK_TEXTURE, panelX + slide, bottomY,
-                    panelW / 2 - 5, smallButtonH, mouseX, mouseY);
-            drawTexture(g, FALLBACK_TEXTURE,
-                    panelX + panelW / 2 + 5 + slide, bottomY,
-                    panelW / 2 - 5, smallButtonH, mouseX, mouseY);
-            g.centeredText(font, "RANKING",
-                    panelX + panelW / 4 + slide, bottomY + smallButtonH / 2 - 4,
-                    0xFFF1FAFF);
-            g.centeredText(font, "MAIL",
-                    panelX + panelW * 3 / 4 + slide, bottomY + smallButtonH / 2 - 4,
-                    0xFFF1FAFF);
+            int rankingW = smallButtonH;
+            drawSmallActionButton(g, panelX + (panelW - rankingW) / 2 + slide,
+                    bottomY, rankingW, smallButtonH, "RANKING");
         } else {
             g.centeredText(font, page, width / 2, height / 2 - 30, 0xFFFFFFFF);
             g.centeredText(font,
