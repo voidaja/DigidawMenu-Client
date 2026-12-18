@@ -23,6 +23,7 @@ public final class DigidawMenuScreen extends Screen {
     private static final Identifier DAILY_TEXTURE = texture("dailyquest_button");
     private static final Identifier PASS_TEXTURE = texture("levelpass_button");
     private static final Identifier MILESTONE_TEXTURE = texture("milestone_button");
+    private static final Identifier RANKING_TEXTURE = texture("ranking_button");
 
     private int panelX, panelY, panelW, buttonH, gap;
     private int identityW, identityX, identityH, profileY, dailyY, passY, milestoneY, bottomY, smallButtonH;
@@ -95,14 +96,11 @@ public final class DigidawMenuScreen extends Screen {
 
     private void drawSmallActionButton(GuiGraphicsExtractor g, int x, int y,
                                        int w, int h, String label) {
-        // Clean native blue controls until dedicated Ranking artwork exists.
-        g.fill(x, y, x + w, y + h, 0xFF061B3B);
-        g.fill(x + 3, y + 3, x + w - 3, y + h - 3, 0xFF0756A5);
-        g.fill(x + 5, y + 5, x + w - 5, y + 8, 0x6639C9FF);
-        g.fill(x + 5, y + h - 8, x + w - 5, y + h - 5, 0xFF24BDF2);
-        g.fill(x + 5, y + 5, x + 8, y + h - 5, 0xFF24BDF2);
-        g.fill(x + w - 8, y + 5, x + w - 5, y + h - 5, 0xFF24BDF2);
-        g.centeredText(font, label, x + w / 2, y + h / 2 - 4, 0xFFF1FAFF);
+        // Use the crown artwork supplied for the Ranking control.
+        g.blit(RANKING_TEXTURE, x, y, x + h, y + h,
+                0.0F, 1.0F, 0.0F, 1.0F);
+        int textCenterX = x + h + (w - h) / 2;
+        g.centeredText(font, label, textCenterX, y + h / 2 - 4, 0xFFF1FAFF);
     }
 
     private String serverIdentity(Minecraft minecraft) {
