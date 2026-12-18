@@ -170,17 +170,9 @@ public final class DigidawMenuScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX,
                                    int mouseY, float delta) {
-        g.fill(0, 0, width, height, 0xE9081423);
-        g.fill(0, 0, width, height, 0x331E75B9);
-        g.fill(14, 14, width - 14, 18, 0xFF20D8E5);
-        g.fill(14, height - 18, width - 14, height - 14, 0xFF20D8E5);
-        g.fill(14, 14, 18, height - 14, 0xFF20D8E5);
-        g.fill(width - 18, 14, width - 14, height - 14, 0xFF20D8E5);
-
         Minecraft minecraft = Minecraft.getInstance();
         if ("MAIN".equals(page)) {
             int stageRight = panelX - 24;
-            g.fill(28, 28, stageRight, height - 28, 0x33102035);
             if (minecraft.player != null) {
                 int left = 42, right = Math.max(left + 100, stageRight - 10);
                 int top = 42, bottom = height - 36;
