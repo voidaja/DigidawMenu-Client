@@ -150,12 +150,15 @@ public final class DigidawMenuScreen extends Screen {
             Identifier skinTexture = skin.body().texturePath();
             // Standard 64x64 player-skin UVs: base head is (8,8), hat overlay is (40,8).
             // The previous overlay sampled y=48 and the wrong 8x16 region.
+            // blit expects UV bounds (u0, u1, v0, v1), not origin + size.
+            // The previous call passed identical bounds and sampled a zero-area region.
             g.blit(skinTexture, faceX, faceY, faceX + faceSize, faceY + faceSize,
-                    8.0F / 64.0F, 8.0F / 64.0F,
-                    8.0F / 64.0F, 8.0F / 64.0F);
+                    8.0F / 64.0F, 16.0F / 64.0F,
+                    8.0F / 64.0F, 16.0F / 64.0F);
+            // Hat/outer-head layer, overlaid with the same face-sized quad.
             g.blit(skinTexture, faceX, faceY, faceX + faceSize, faceY + faceSize,
-                    40.0F / 64.0F, 8.0F / 64.0F,
-                    8.0F / 64.0F, 8.0F / 64.0F);
+                    40.0F / 64.0F, 48.0F / 64.0F,
+                    8.0F / 64.0F, 16.0F / 64.0F);
         }
         drawTexture(g, PROFILE_FRAME_TEXTURE, x, y, cardW, identityH, mouseX, mouseY);
 
