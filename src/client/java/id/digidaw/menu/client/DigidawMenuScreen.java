@@ -26,7 +26,8 @@ public final class DigidawMenuScreen extends Screen {
     private static final Identifier RANKING_TEXTURE = texture("ranking_button");
 
     private int panelX, panelY, panelW, buttonH, gap;
-    private int identityW, identityX, identityH, profileY, dailyY, passY, milestoneY, bottomY, smallButtonH;
+    private int identityW, identityX, identityH, profileY, dailyY, passY, milestoneY, bottomY;
+    // ranking_button.png is a square 64x64 texture; render it at its native dimensions.
 
     private static final Pattern LEVEL_PATTERN =
             Pattern.compile("(?i)\\bLv\\.?\\s*(\\d+)");
@@ -65,9 +66,9 @@ public final class DigidawMenuScreen extends Screen {
         identityW = panelW;
         identityX = panelX;
         identityH = Math.max(72, identityW * 111 / 474);
-        smallButtonH = Math.max(48, buttonH * 3 / 5);
+        int rankingSize = 64;
 
-        int totalH = identityH + 14 + buttonH * 4 + gap * 4 + smallButtonH;
+        int totalH = identityH + 14 + buttonH * 4 + gap * 4 + rankingSize;
         panelY = Math.max(20, (height - totalH) / 2);
         profileY = panelY + identityH + 14;
         dailyY = profileY + buttonH + gap;
@@ -79,7 +80,6 @@ public final class DigidawMenuScreen extends Screen {
         addButton(panelX, dailyY, panelW, buttonH, "DAILY QUEST");
         addButton(panelX, passY, panelW, buttonH, "LEVEL PASS");
         addButton(panelX, milestoneY, panelW, buttonH, "MILESTONE");
-        int rankingSize = smallButtonH;
         addButton(panelX + (panelW - rankingSize) / 2, bottomY,
                 rankingSize, rankingSize, "RANKING");
     }
@@ -204,7 +204,7 @@ public final class DigidawMenuScreen extends Screen {
             drawTexture(g, MILESTONE_TEXTURE, panelX + slide, milestoneY,
                     panelW, buttonH, mouseX, mouseY);
 
-            int rankingSize = smallButtonH;
+            int rankingSize = 64;
             drawRankingButton(g, panelX + (panelW - rankingSize) / 2 + slide,
                     bottomY, rankingSize, mouseX, mouseY);
         } else {
