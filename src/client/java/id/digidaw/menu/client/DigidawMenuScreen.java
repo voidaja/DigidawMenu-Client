@@ -24,12 +24,10 @@ public final class DigidawMenuScreen extends Screen {
     private static final Identifier PASS_TEXTURE = texture("levelpass_button");
     private static final Identifier MILESTONE_TEXTURE = texture("milestone_button");
     private static final Identifier RANKING_TEXTURE = texture("ranking_button");
+    private static final Identifier BLUE_BUTTON_TEXTURE = texture("blue_button");
 
     private int panelX, panelY, panelW, buttonH, gap;
     private int identityW, identityX, identityH, profileY, dailyY, passY, milestoneY, bottomY;
-    private static final int RANKING_ICON_SIZE = 64;
-    private static final int RANKING_BUTTON_WIDTH = 190;
-    private static final int RANKING_BUTTON_HEIGHT = 64;
 
     private static final Pattern LEVEL_PATTERN =
             Pattern.compile("(?i)\\bLv\\.?\\s*(\\d+)");
@@ -68,7 +66,7 @@ public final class DigidawMenuScreen extends Screen {
         identityW = panelW;
         identityX = panelX;
         identityH = Math.max(72, identityW * 111 / 474);
-        int totalH = identityH + 14 + buttonH * 4 + gap * 4 + RANKING_BUTTON_HEIGHT;
+        int totalH = identityH + 14 + buttonH * 5 + gap * 5;
         panelY = Math.max(20, (height - totalH) / 2);
         profileY = panelY + identityH + 14;
         dailyY = profileY + buttonH + gap;
@@ -80,8 +78,7 @@ public final class DigidawMenuScreen extends Screen {
         addButton(panelX, dailyY, panelW, buttonH, "DAILY QUEST");
         addButton(panelX, passY, panelW, buttonH, "LEVEL PASS");
         addButton(panelX, milestoneY, panelW, buttonH, "MILESTONE");
-        addButton(panelX + (panelW - RANKING_BUTTON_WIDTH) / 2, bottomY,
-                RANKING_BUTTON_WIDTH, RANKING_BUTTON_HEIGHT, "RANKING");
+        addButton(panelX, bottomY, panelW, buttonH, "RANKING");
     }
 
     private void addButton(int x, int y, int w, int h, String target) {
@@ -96,12 +93,16 @@ public final class DigidawMenuScreen extends Screen {
     }
 
     private void drawRankingButton(GuiGraphicsExtractor g, int x, int y,
-                                   int mouseX, int mouseY) {
-        // Use the supplied crown as the icon, with a readable label beside it.
-        drawTexture(g, RANKING_TEXTURE, x, y, RANKING_ICON_SIZE,
-                RANKING_BUTTON_HEIGHT, mouseX, mouseY);
-        int textX = x + RANKING_ICON_SIZE + 12;
-        int textY = y + (RANKING_BUTTON_HEIGHT - font.lineHeight) / 2;
+                                   int w, int h, int mouseX, int mouseY) {
+        // Use a wide blue panel and keep the supplied crown square.
+        drawTexture(g, BLUE_BUTTON_TEXTURE, x, y, w, h, mouseX, mouseY);
+        int iconSize = Math.min(h - 12, w / 4);
+        int iconX = x + Math.max(8, (w / 4 - iconSize) / 2);
+        int iconY = y + (h - iconSize) / 2;
+        g.blit(RANKING_TEXTURE, iconX, iconY, iconX + iconSize, iconY + iconSize,
+                0.0F, 1.0F, 0.0F, 1.0F);
+        int textX = x + w * 48 / 100;
+        int textY = y + (h - font.lineHeight) / 2;
         g.text(font, "RANKING", textX + 1, textY + 1, 0xFF061A3A, false);
         g.text(font, "RANKING", textX, textY, 0xFFFFFFFF, true);
     }
@@ -144,19 +145,18 @@ public final class DigidawMenuScreen extends Screen {
         String rankText = rankMatcher.find()
                 ? rankMatcher.group(1) : "DIGIDAW SERIES";
 
-        // Fit the head into the left portrait window. Draw the face first,
-        // then redraw the supplied frame over it so the cyan border is never covered.
+        // Draw the frame first; its dark portrait window was covering the face.
+        // Then render the live skin inside the inner square, clear of the cyan border.
+        drawTexture(g, PROFILE_FRAME_TEXTURE, x, y, cardW, identityH, mouseX, mouseY);
         if (minecraft.player != null) {
-            int faceSize = identityH * 80 / 100;
-            int faceX = x + cardW * 25 / 1000;
+            int faceSize = identityH * 68 / 100;
+            int faceX = x + cardW * 34 / 1000;
             int faceY = y + (identityH - faceSize) / 2;
-            // Minecraft 26.3's PlayerFaceExtractor resolves the current client skin
-            // (including skins delivered by server-side SkinRestorer) and draws both
-            // the base face and hat layer with the correct UVs and texture binding.
+            // Uses the client's resolved player skin, including one supplied by
+            // a compatible server-side skin plugin.
             PlayerFaceExtractor.extractRenderState(
                     g, minecraft.player.getSkin(), faceX, faceY, faceSize);
         }
-        drawTexture(g, PROFILE_FRAME_TEXTURE, x, y, cardW, identityH, mouseX, mouseY);
 
         // Text sits directly on the supplied dark-blue nameplate.
         g.text(font, playerName, x + cardW * 27 / 100,
@@ -209,9 +209,8 @@ public final class DigidawMenuScreen extends Screen {
             drawTexture(g, MILESTONE_TEXTURE, panelX + slide, milestoneY,
                     panelW, buttonH, mouseX, mouseY);
 
-            drawRankingButton(g,
-                    panelX + (panelW - RANKING_BUTTON_WIDTH) / 2 + slide,
-                    bottomY, mouseX, mouseY);
+            drawRankingButton(g, panelX + slide, bottomY,
+                    panelW, buttonH, mouseX, mouseY);
         } else {
             g.centeredText(font, page, width / 2, height / 2 - 30, 0xFFFFFFFF);
             g.centeredText(font,
