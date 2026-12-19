@@ -130,10 +130,6 @@ public final class DigidawMenuScreen extends Screen {
 
     private void drawIdentityCard(GuiGraphicsExtractor g, Minecraft minecraft,
                                   int x, int y, int cardW, int mouseX, int mouseY) {
-        // New supplied frame replaces the previous nickname card entirely.
-        // The PNG has transparent pixels outside the blue frame.
-        drawTexture(g, PROFILE_FRAME_TEXTURE, x, y, cardW, identityH, mouseX, mouseY);
-
         String playerName = minecraft.getUser().getName();
         String identity = serverIdentity(minecraft);
         Matcher levelMatcher = LEVEL_PATTERN.matcher(identity);
@@ -143,15 +139,16 @@ public final class DigidawMenuScreen extends Screen {
         String rankText = rankMatcher.find()
                 ? rankMatcher.group(1) : "DIGIDAW SERIES";
 
-        // Render the live face inside the empty portrait window, leaving
-        // the supplied cyan frame visible around all four edges.
+        // Fit the head into the left portrait window. Draw the face first,
+        // then redraw the supplied frame over it so the cyan border is never covered.
         if (minecraft.player != null) {
-            int faceSize = identityH * 70 / 100;
-            int faceX = x + cardW * 5 / 100;
+            int faceSize = identityH * 80 / 100;
+            int faceX = x + cardW * 25 / 1000;
             int faceY = y + (identityH - faceSize) / 2;
             PlayerFaceExtractor.extractRenderState(g, minecraft.player.getSkin(),
                     faceX, faceY, faceSize);
         }
+        drawTexture(g, PROFILE_FRAME_TEXTURE, x, y, cardW, identityH, mouseX, mouseY);
 
         // Text sits directly on the supplied dark-blue nameplate.
         g.text(font, playerName, x + cardW * 27 / 100,
