@@ -3,6 +3,7 @@ package id.digidaw.menu.client;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
@@ -26,7 +27,9 @@ public final class DigidawMenuScreen extends Screen {
 
     private int panelX, panelY, panelW, buttonH, gap;
     private int identityW, identityX, identityH, profileY, dailyY, passY, milestoneY, bottomY;
-    // ranking_button.png is a square 64x64 texture; render it at its native dimensions.
+    private static final int RANKING_ICON_SIZE = 64;
+    private static final int RANKING_BUTTON_WIDTH = 190;
+    private static final int RANKING_BUTTON_HEIGHT = 64;
 
     private static final Pattern LEVEL_PATTERN =
             Pattern.compile("(?i)\\bLv\\.?\\s*(\\d+)");
@@ -65,9 +68,7 @@ public final class DigidawMenuScreen extends Screen {
         identityW = panelW;
         identityX = panelX;
         identityH = Math.max(72, identityW * 111 / 474);
-        int rankingSize = 64;
-
-        int totalH = identityH + 14 + buttonH * 4 + gap * 4 + rankingSize;
+        int totalH = identityH + 14 + buttonH * 4 + gap * 4 + RANKING_BUTTON_HEIGHT;
         panelY = Math.max(20, (height - totalH) / 2);
         profileY = panelY + identityH + 14;
         dailyY = profileY + buttonH + gap;
@@ -79,8 +80,8 @@ public final class DigidawMenuScreen extends Screen {
         addButton(panelX, dailyY, panelW, buttonH, "DAILY QUEST");
         addButton(panelX, passY, panelW, buttonH, "LEVEL PASS");
         addButton(panelX, milestoneY, panelW, buttonH, "MILESTONE");
-        addButton(panelX + (panelW - rankingSize) / 2, bottomY,
-                rankingSize, rankingSize, "RANKING");
+        addButton(panelX + (panelW - RANKING_BUTTON_WIDTH) / 2, bottomY,
+                RANKING_BUTTON_WIDTH, RANKING_BUTTON_HEIGHT, "RANKING");
     }
 
     private void addButton(int x, int y, int w, int h, String target) {
@@ -94,10 +95,15 @@ public final class DigidawMenuScreen extends Screen {
         addRenderableWidget(hitbox);
     }
 
-    private void drawRankingButton(GuiGraphicsExtractor g, int x, int y, int size,
+    private void drawRankingButton(GuiGraphicsExtractor g, int x, int y,
                                    int mouseX, int mouseY) {
-        // The supplied crown button is the complete control: no extra label.
-        drawTexture(g, RANKING_TEXTURE, x, y, size, size, mouseX, mouseY);
+        // Use the supplied crown as the icon, with a readable label beside it.
+        drawTexture(g, RANKING_TEXTURE, x, y, RANKING_ICON_SIZE,
+                RANKING_BUTTON_HEIGHT, mouseX, mouseY);
+        int textX = x + RANKING_ICON_SIZE + 12;
+        int textY = y + (RANKING_BUTTON_HEIGHT - font.lineHeight) / 2;
+        g.text(font, "RANKING", textX + 1, textY + 1, 0xFF061A3A, false);
+        g.text(font, "RANKING", textX, textY, 0xFFFFFFFF, true);
     }
 
     private String serverIdentity(Minecraft minecraft) {
@@ -144,21 +150,11 @@ public final class DigidawMenuScreen extends Screen {
             int faceSize = identityH * 80 / 100;
             int faceX = x + cardW * 25 / 1000;
             int faceY = y + (identityH - faceSize) / 2;
-            // Draw the actual skin face directly from the player's 64x64 skin.
-            // The extractor path can leave the portrait blank on Minecraft 26.3.
-            var skin = minecraft.player.getSkin();
-            Identifier skinTexture = skin.body().texturePath();
-            // Standard 64x64 player-skin UVs: base head is (8,8), hat overlay is (40,8).
-            // The previous overlay sampled y=48 and the wrong 8x16 region.
-            // blit expects UV bounds (u0, u1, v0, v1), not origin + size.
-            // The previous call passed identical bounds and sampled a zero-area region.
-            g.blit(skinTexture, faceX, faceY, faceX + faceSize, faceY + faceSize,
-                    8.0F / 64.0F, 16.0F / 64.0F,
-                    8.0F / 64.0F, 16.0F / 64.0F);
-            // Hat/outer-head layer, overlaid with the same face-sized quad.
-            g.blit(skinTexture, faceX, faceY, faceX + faceSize, faceY + faceSize,
-                    40.0F / 64.0F, 48.0F / 64.0F,
-                    8.0F / 64.0F, 16.0F / 64.0F);
+            // Minecraft 26.3's PlayerFaceExtractor resolves the current client skin
+            // (including skins delivered by server-side SkinRestorer) and draws both
+            // the base face and hat layer with the correct UVs and texture binding.
+            PlayerFaceExtractor.extractRenderState(
+                    g, minecraft.player.getSkin(), faceX, faceY, faceSize);
         }
         drawTexture(g, PROFILE_FRAME_TEXTURE, x, y, cardW, identityH, mouseX, mouseY);
 
@@ -213,9 +209,9 @@ public final class DigidawMenuScreen extends Screen {
             drawTexture(g, MILESTONE_TEXTURE, panelX + slide, milestoneY,
                     panelW, buttonH, mouseX, mouseY);
 
-            int rankingSize = 64;
-            drawRankingButton(g, panelX + (panelW - rankingSize) / 2 + slide,
-                    bottomY, rankingSize, mouseX, mouseY);
+            drawRankingButton(g,
+                    panelX + (panelW - RANKING_BUTTON_WIDTH) / 2 + slide,
+                    bottomY, mouseX, mouseY);
         } else {
             g.centeredText(font, page, width / 2, height / 2 - 30, 0xFFFFFFFF);
             g.centeredText(font,
