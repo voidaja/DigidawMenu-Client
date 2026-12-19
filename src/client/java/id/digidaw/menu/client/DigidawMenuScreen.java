@@ -147,7 +147,7 @@ public final class DigidawMenuScreen extends Screen {
             // Draw the actual skin face directly from the player's 64x64 skin.
             // The extractor path can leave the portrait blank on Minecraft 26.3.
             var skin = minecraft.player.getSkin();
-            Identifier skinTexture = skin.body();
+            Identifier skinTexture = skin.body().texturePath();
             g.blit(skinTexture, faceX, faceY, faceX + faceSize, faceY + faceSize,
                     8.0F / 64.0F, 16.0F / 64.0F,
                     8.0F / 64.0F, 16.0F / 64.0F);
