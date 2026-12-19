@@ -148,12 +148,14 @@ public final class DigidawMenuScreen extends Screen {
             // The extractor path can leave the portrait blank on Minecraft 26.3.
             var skin = minecraft.player.getSkin();
             Identifier skinTexture = skin.body().texturePath();
+            // Standard 64x64 player-skin UVs: base head is (8,8), hat overlay is (40,8).
+            // The previous overlay sampled y=48 and the wrong 8x16 region.
             g.blit(skinTexture, faceX, faceY, faceX + faceSize, faceY + faceSize,
-                    8.0F / 64.0F, 16.0F / 64.0F,
-                    8.0F / 64.0F, 16.0F / 64.0F);
+                    8.0F / 64.0F, 8.0F / 64.0F,
+                    8.0F / 64.0F, 8.0F / 64.0F);
             g.blit(skinTexture, faceX, faceY, faceX + faceSize, faceY + faceSize,
-                    40.0F / 64.0F, 48.0F / 64.0F,
-                    8.0F / 64.0F, 16.0F / 64.0F);
+                    40.0F / 64.0F, 8.0F / 64.0F,
+                    8.0F / 64.0F, 8.0F / 64.0F);
         }
         drawTexture(g, PROFILE_FRAME_TEXTURE, x, y, cardW, identityH, mouseX, mouseY);
 
