@@ -3,7 +3,6 @@ package id.digidaw.menu.client;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
@@ -145,8 +144,16 @@ public final class DigidawMenuScreen extends Screen {
             int faceSize = identityH * 80 / 100;
             int faceX = x + cardW * 25 / 1000;
             int faceY = y + (identityH - faceSize) / 2;
-            PlayerFaceExtractor.extractRenderState(g, minecraft.player.getSkin(),
-                    faceX, faceY, faceSize);
+            // Draw the actual skin face directly from the player's 64x64 skin.
+            // The extractor path can leave the portrait blank on Minecraft 26.3.
+            var skin = minecraft.player.getSkin();
+            Identifier skinTexture = skin.texture();
+            g.blit(skinTexture, faceX, faceY, faceX + faceSize, faceY + faceSize,
+                    8.0F / 64.0F, 16.0F / 64.0F,
+                    8.0F / 64.0F, 16.0F / 64.0F);
+            g.blit(skinTexture, faceX, faceY, faceX + faceSize, faceY + faceSize,
+                    40.0F / 64.0F, 48.0F / 64.0F,
+                    8.0F / 64.0F, 16.0F / 64.0F);
         }
         drawTexture(g, PROFILE_FRAME_TEXTURE, x, y, cardW, identityH, mouseX, mouseY);
 
