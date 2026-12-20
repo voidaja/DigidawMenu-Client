@@ -288,10 +288,11 @@ public final class DigidawMenuScreen extends Screen {
         // bottom-left leggings, bottom-right boots.
         if (minecraft.player != null) {
             int itemSize = Math.max(24, Math.min(40, height * 4 / 100));
+            // Coordinates are the exact centers of the four armor wells in the supplied PNG.
             int[] armorX = {width * 85 / 1000, width * 184 / 1000,
                     width * 85 / 1000, width * 184 / 1000};
-            int[] armorY = {height * 366 / 1000, height * 366 / 1000,
-                    height * 520 / 1000, height * 520 / 1000};
+            int[] armorY = {height * 382 / 1000, height * 382 / 1000,
+                    height * 535 / 1000, height * 535 / 1000};
             EquipmentSlot[] slots = {
                     EquipmentSlot.HEAD, EquipmentSlot.CHEST,
                     EquipmentSlot.LEGS, EquipmentSlot.FEET
@@ -299,11 +300,9 @@ public final class DigidawMenuScreen extends Screen {
             for (int i = 0; i < slots.length; i++) {
                 ItemStack stack = minecraft.player.getItemBySlot(slots[i]);
                 if (!stack.isEmpty()) {
-                    // Enlarge armor icons while keeping each one centered in its slot.
-                    int itemX = armorX[i] - itemSize / 2;
-                    int itemY = armorY[i] - itemSize / 2;
+                    // Scale around the actual slot center (not the item's top-left corner).
                     g.pose().pushMatrix();
-                    g.pose().translate(itemX + 8.0F, itemY + 8.0F);
+                    g.pose().translate((float) armorX[i], (float) armorY[i]);
                     g.pose().scale(1.5F, 1.5F);
                     g.item(stack, -8, -8);
                     g.itemDecorations(font, stack, -8, -8);
@@ -315,9 +314,11 @@ public final class DigidawMenuScreen extends Screen {
             // Keep the full player visible and leave breathing room around the model.
             int previewLeft = width * 28 / 100;
             int previewRight = width * 55 / 100;
-            int previewTop = height * 11 / 100;
-            int previewBottom = height * 72 / 100;
-            int previewSize = Math.min(420, Math.max(130, height * 44 / 100));
+            int previewTop = height * 8 / 100;
+            int previewBottom = height * 76 / 100;
+            // The inventory renderer's scale is larger than the model's visible pixel height.
+            // A fixed cap prevents the player from being cropped on high-resolution screens.
+            int previewSize = Math.min(250, Math.max(110, height * 28 / 100));
             InventoryScreen.extractEntityInInventoryFollowsMouse(
                     g, previewLeft, previewTop, previewRight, previewBottom,
                     previewSize, 0.0F, (float) mouseX, (float) mouseY,
