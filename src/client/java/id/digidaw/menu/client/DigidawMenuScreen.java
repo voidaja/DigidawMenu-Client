@@ -299,19 +299,25 @@ public final class DigidawMenuScreen extends Screen {
             for (int i = 0; i < slots.length; i++) {
                 ItemStack stack = minecraft.player.getItemBySlot(slots[i]);
                 if (!stack.isEmpty()) {
+                    // Enlarge armor icons while keeping each one centered in its slot.
                     int itemX = armorX[i] - itemSize / 2;
                     int itemY = armorY[i] - itemSize / 2;
-                    g.item(stack, itemX, itemY);
-                    g.itemDecorations(font, stack, itemX, itemY);
+                    g.pose().pushMatrix();
+                    g.pose().translate(itemX + 8.0F, itemY + 8.0F);
+                    g.pose().scale(1.5F, 1.5F);
+                    g.item(stack, -8, -8);
+                    g.itemDecorations(font, stack, -8, -8);
+                    g.pose().popMatrix();
                 }
             }
 
             // Live 3D player model in the empty center area of the supplied design.
-            int previewLeft = width * 25 / 100;
-            int previewRight = width * 56 / 100;
-            int previewTop = height * 7 / 100;
-            int previewBottom = height * 75 / 100;
-            int previewSize = Math.min(560, Math.max(150, height * 60 / 100));
+            // Keep the full player visible and leave breathing room around the model.
+            int previewLeft = width * 28 / 100;
+            int previewRight = width * 55 / 100;
+            int previewTop = height * 11 / 100;
+            int previewBottom = height * 72 / 100;
+            int previewSize = Math.min(420, Math.max(130, height * 44 / 100));
             InventoryScreen.extractEntityInInventoryFollowsMouse(
                     g, previewLeft, previewTop, previewRight, previewBottom,
                     previewSize, 0.0F, (float) mouseX, (float) mouseY,
@@ -327,12 +333,13 @@ public final class DigidawMenuScreen extends Screen {
                 ? "Lv." + levelMatcher.group(1) : "Lv.--";
         String rankText = rankMatcher.find() ? " [" + rankMatcher.group(1) + "]" : "";
 
-        int identityTextX = width * 353 / 1000;
+        // Center both identity lines in the two supplied gradient name pills.
+        int identityCenterX = width * 408 / 1000;
         int nameTextY = height * 793 / 1000;
         int levelTextY = height * 838 / 1000;
-        g.text(font, playerName, identityTextX, nameTextY, 0xFFFFFFFF, true);
-        g.text(font, levelText + rankText, identityTextX, levelTextY,
-                0xFFFFFFFF, true);
+        g.centeredText(font, playerName, identityCenterX, nameTextY, 0xFFFFFFFF);
+        g.centeredText(font, levelText + rankText, identityCenterX, levelTextY,
+                0xFFFFFFFF);
 
         // The supplied background already contains all labels, icons and pill shapes.
         // Draw values only, aligned to the right side of each statistic pill.
