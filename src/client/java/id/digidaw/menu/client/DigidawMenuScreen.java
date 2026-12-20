@@ -300,13 +300,13 @@ public final class DigidawMenuScreen extends Screen {
 
         // Equipment icons are placed inside the four empty slots in ARMOR(2).
         drawProfileArmorItem(g, minecraft, EquipmentSlot.HEAD,
-                width * 84 / 1000, height * 315 / 1000);
+                width * 73 / 1000, height * 315 / 1000);
         drawProfileArmorItem(g, minecraft, EquipmentSlot.CHEST,
-                width * 164 / 1000, height * 315 / 1000);
+                width * 157 / 1000, height * 315 / 1000);
         drawProfileArmorItem(g, minecraft, EquipmentSlot.LEGS,
-                width * 84 / 1000, height * 449 / 1000);
+                width * 73 / 1000, height * 449 / 1000);
         drawProfileArmorItem(g, minecraft, EquipmentSlot.FEET,
-                width * 164 / 1000, height * 449 / 1000);
+                width * 157 / 1000, height * 449 / 1000);
 
         // Name and level/rank go inside the two empty gradient bars under the model.
         String identity = serverIdentity(minecraft);
@@ -317,8 +317,8 @@ public final class DigidawMenuScreen extends Screen {
         String rankText = rankMatcher.find() ? " [" + rankMatcher.group(1) + "]" : "";
 
         int nameX = width * 302 / 1000;
-        int nameY = height * 792 / 1000;
-        int levelY = height * 850 / 1000;
+        int nameY = height * 680 / 1000;
+        int levelY = height * 720 / 1000;
         g.text(font, minecraft.getUser().getName(), nameX, nameY,
                 0xFFFFFFFF, true);
         g.text(font, levelText + rankText, nameX, levelY,
