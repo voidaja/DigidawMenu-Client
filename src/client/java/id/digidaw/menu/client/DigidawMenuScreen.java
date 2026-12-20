@@ -55,10 +55,12 @@ public final class DigidawMenuScreen extends Screen {
         clearWidgets();
 
         if ("PROFILE".equals(page)) {
-            addRenderableWidget(Button.builder(Component.literal("X"), b -> {
+            Button close = Button.builder(Component.empty(), b -> {
                 page = "MAIN";
                 rebuildWidgets();
-            }).bounds(width - 82, 16, 58, 36).build());
+            }).bounds(width - 104, 12, 76, 76).build();
+            close.setAlpha(0.0F);
+            addRenderableWidget(close);
             return;
         }
 
@@ -203,101 +205,165 @@ public final class DigidawMenuScreen extends Screen {
                 customStat(minecraft, Stats.WALK_ONE_CM) / 100000.0);
     }
 
-    private void drawPanel(GuiGraphicsExtractor g, int x, int y, int w, int h) {
-        g.fill(x, y, x + w, y + h, 0xCC17134F);
-        g.outline(x, y, w, h, 0x886EA7FF);
+    private int mixColor(int a, int b, float t) {
+        int aa = (a >>> 24) & 255, ar = (a >>> 16) & 255;
+        int ag = (a >>> 8) & 255, ab = a & 255;
+        int ba = (b >>> 24) & 255, br = (b >>> 16) & 255;
+        int bg = (b >>> 8) & 255, bb = b & 255;
+        int ca = Math.round(aa + (ba - aa) * t);
+        int cr = Math.round(ar + (br - ar) * t);
+        int cg = Math.round(ag + (bg - ag) * t);
+        int cb = Math.round(ab + (bb - ab) * t);
+        return (ca << 24) | (cr << 16) | (cg << 8) | cb;
+    }
+
+    /** Rounded horizontal gradient, matching the supplied pill controls. */
+    private void roundedGradient(GuiGraphicsExtractor g, int x, int y, int w, int h,
+                                 int radius, int left, int right) {
+        int bands = Math.max(24, Math.min(64, w / 4));
+        for (int i = 0; i < bands; i++) {
+            int x1 = x + i * w / bands;
+            int x2 = x + (i + 1) * w / bands + 1;
+            float t = (float) i / Math.max(1, bands - 1);
+            int dx = Math.min(x1 - x, x + w - x2);
+            int inset = dx >= radius ? 0
+                    : radius - (int) Math.sqrt(Math.max(0, radius * radius - (radius - dx) * (radius - dx)));
+            g.fill(x1, y + inset, x2, y + h - inset, mixColor(left, right, t));
+        }
+    }
+
+    private void roundedPanel(GuiGraphicsExtractor g, int x, int y, int w, int h,
+                              int radius, int color) {
+        for (int row = 0; row < h; row++) {
+            int dy = Math.min(row, h - 1 - row);
+            int inset = dy >= radius ? 0
+                    : radius - (int) Math.sqrt(Math.max(0, radius * radius - (radius - dy) * (radius - dy)));
+            g.fill(x + inset, y + row, x + w - inset, y + row + 1, color);
+        }
     }
 
     private void drawArmorSlot(GuiGraphicsExtractor g, Minecraft minecraft,
                                EquipmentSlot slot, int x, int y, int size) {
-        g.fill(x, y, x + size, y + size, 0x665D82B8);
-        g.outline(x, y, size, size, 0x887FBAFF);
+        int radius = Math.max(18, size / 4);
+        roundedPanel(g, x, y, size, size, radius, 0x667F91B2);
+        roundedPanel(g, x + 5, y + 5, size - 10, size - 10,
+                Math.max(12, radius - 5), 0x33222B55);
         if (minecraft.player == null) return;
-
         ItemStack stack = minecraft.player.getItemBySlot(slot);
         if (!stack.isEmpty()) {
-            int itemX = x + (size - 16) / 2;
-            int itemY = y + (size - 16) / 2;
+            int itemX = x + (size - 24) / 2;
+            int itemY = y + (size - 24) / 2;
             g.item(stack, itemX, itemY);
             g.itemDecorations(font, stack, itemX, itemY);
         }
     }
 
-    private void drawStatCard(GuiGraphicsExtractor g, int x, int y, int w, int h,
-                              String label, String value) {
-        g.fillGradient(x, y, x + w, y + h, 0xFF713CE0, 0xFF35C9D5);
-        g.fill(x + 3, y + 3, x + w - 3, y + h - 3, 0x44201469);
-        g.text(font, label, x + 14, y + h / 2 - 5, 0xFFFFFFFF, true);
-        int valueW = font.width(value);
-        g.text(font, value, x + w - valueW - 12, y + h / 2 - 5,
-                0xFFFFFFFF, true);
+    private void drawProfileStat(GuiGraphicsExtractor g, int x, int y, int w, int h,
+                                 String icon, String line1, String line2, String value) {
+        roundedGradient(g, x, y, w, h, h / 2, 0xFF8951F0, 0xFF55D7E0);
+        g.text(font, icon, x + 15, y + h / 2 - 10, 0x99501B9D, false);
+        int labelX = x + 22;
+        if (line2.isEmpty()) {
+            g.text(font, line1, labelX, y + h / 2 - 4, 0xFFFFFFFF, true);
+        } else {
+            g.text(font, line1, labelX, y + h / 2 - 10, 0xFFFFFFFF, true);
+            g.text(font, line2, labelX, y + h / 2 + 1, 0xFFFFFFFF, true);
+        }
+        if (!value.isEmpty()) {
+            int valueW = font.width(value);
+            g.text(font, value, x + w - valueW - 14, y + h / 2 - 4,
+                    0xFFFFFFFF, true);
+        }
     }
 
     private void drawProfilePage(GuiGraphicsExtractor g, Minecraft minecraft,
                                  int mouseX, int mouseY) {
-        g.fillGradient(0, 0, width, height, 0xFF0756B4, 0xFFD05DDB);
+        // The reference uses a left-to-right blue / violet / pink canvas.
+        int bands = 80;
+        for (int i = 0; i < bands; i++) {
+            float t = (float) i / (bands - 1);
+            int color = t < 0.55F
+                    ? mixColor(0xFF0756B4, 0xFF6557C4, t / 0.55F)
+                    : mixColor(0xFF6557C4, 0xFFD05DDB, (t - 0.55F) / 0.45F);
+            int x1 = i * width / bands;
+            int x2 = (i + 1) * width / bands + 1;
+            g.fill(x1, 0, x2, height, color);
+        }
 
-        int margin = Math.max(24, width * 3 / 100);
-        int armorX = margin;
-        int armorY = height * 19 / 100;
-        int armorW = width * 22 / 100;
-        int armorH = height * 45 / 100;
+        int armorX = width * 28 / 1000;
+        int armorY = height * 191 / 1000;
+        int armorW = width * 216 / 1000;
+        int armorH = height * 447 / 1000;
+        int statsX = width * 568 / 1000;
+        int statsY = height * 147 / 1000;
+        int statsW = width * 402 / 1000;
+        int statsH = height * 738 / 1000;
 
-        int statsX = width * 57 / 100;
-        int statsY = height * 14 / 100;
-        int statsW = width * 40 / 100;
-        int statsH = height * 72 / 100;
+        roundedPanel(g, armorX, armorY, armorW, armorH, Math.max(28, armorW / 10),
+                0xAA25223F);
+        g.centeredText(font, "ARMOR", armorX + armorW / 2,
+                armorY + height * 42 / 1000, 0xFF9A79FF);
 
-        drawPanel(g, armorX, armorY, armorW, armorH);
-        g.centeredText(font, "ARMOR", armorX + armorW / 2, armorY + 24, 0xFFB8A1FF);
-
-        int slotSize = Math.max(42, Math.min(76, armorW / 3));
-        int slotGap = Math.max(10, slotSize / 3);
+        int slotSize = Math.min(armorW * 35 / 100, armorH * 34 / 100);
+        int slotGap = armorW * 10 / 100;
         int slotsX = armorX + (armorW - (slotSize * 2 + slotGap)) / 2;
-        int slotsY = armorY + 64;
+        int slotsY = armorY + height * 112 / 1000;
         drawArmorSlot(g, minecraft, EquipmentSlot.HEAD, slotsX, slotsY, slotSize);
         drawArmorSlot(g, minecraft, EquipmentSlot.CHEST,
                 slotsX + slotSize + slotGap, slotsY, slotSize);
         drawArmorSlot(g, minecraft, EquipmentSlot.LEGS,
-                slotsX, slotsY + slotSize + 10, slotSize);
+                slotsX, slotsY + slotSize + height * 10 / 1000, slotSize);
         drawArmorSlot(g, minecraft, EquipmentSlot.FEET,
-                slotsX + slotSize + slotGap, slotsY + slotSize + 10, slotSize);
+                slotsX + slotSize + slotGap,
+                slotsY + slotSize + height * 10 / 1000, slotSize);
 
-        int previewLeft = armorX + armorW + 18;
-        int previewRight = statsX - 18;
-        int previewTop = height * 9 / 100;
-        int previewBottom = height * 78 / 100;
+        // Player preview is centered between the armor and statistics panels.
+        int previewLeft = armorX + armorW + width * 12 / 1000;
+        int previewRight = statsX - width * 12 / 1000;
+        int previewTop = height * 8 / 100;
+        int previewBottom = height * 76 / 100;
         if (minecraft.player != null && previewRight > previewLeft) {
-            int previewSize = Math.min(190, Math.max(100,
-                    (previewBottom - previewTop) * 42 / 100));
+            int previewSize = Math.min(270, Math.max(150,
+                    (previewBottom - previewTop) * 52 / 100));
             InventoryScreen.extractEntityInInventoryFollowsMouse(
                     g, previewLeft, previewTop, previewRight, previewBottom,
                     previewSize, 0.0F, (float) mouseX, (float) mouseY, minecraft.player);
         }
 
-        int pillW = Math.max(190, Math.min(280, (previewRight - previewLeft) * 72 / 100));
-        int pillX = previewLeft + Math.max(0, (previewRight - previewLeft - pillW) / 2);
-        int pillH = Math.max(34, height * 5 / 100);
-        int pillY = height * 78 / 100;
-        drawStatCard(g, pillX, pillY, pillW, pillH,
-                minecraft.getUser().getName(), "");
+        int pillW = width * 138 / 1000;
+        int pillX = width * 339 / 1000;
+        int nameY = height * 797 / 1000;
+        int nameH = Math.max(32, height * 53 / 1000);
+        int levelY = nameY + nameH + height * 5 / 1000;
+        int levelH = Math.max(22, height * 30 / 1000);
+        roundedGradient(g, pillX, nameY, pillW, nameH, nameH / 2,
+                0xFF8951F0, 0xFF55D7E0);
+        roundedGradient(g, pillX, levelY, pillW, levelH, levelH / 2,
+                0xFF8951F0, 0xFF55D7E0);
+        g.text(font, minecraft.getUser().getName(),
+                pillX + 14, nameY + nameH / 2 - 4, 0xFFFFFFFF, true);
+
         String identity = serverIdentity(minecraft);
         Matcher levelMatcher = LEVEL_PATTERN.matcher(identity);
         Matcher rankMatcher = RANK_PATTERN.matcher(identity);
-        String levelText = levelMatcher.find() ? "Lv." + levelMatcher.group(1) : "Level --";
-        String rankText = rankMatcher.find() ? rankMatcher.group(1) : "Series";
-        drawStatCard(g, pillX, pillY + pillH + 8, pillW, pillH,
-                levelText + "  [" + rankText + "]", "");
+        String levelText = levelMatcher.find()
+                ? "Lv." + levelMatcher.group(1) : "Lv.--";
+        String rankText = rankMatcher.find() ? " [" + rankMatcher.group(1) + "]" : "";
+        g.text(font, levelText + rankText, pillX + 14,
+                levelY + levelH / 2 - 4, 0xFFFFFFFF, true);
 
-        drawPanel(g, statsX, statsY, statsW, statsH);
-        String[] labels = {
-                "DEATHS", "PLAYTIME",
-                "BLOCKS BROKEN", "BLOCKS PLACED",
-                "MOB KILLS", "PLAYER KILLS",
-                "DISTANCE WALKED", "JUMPS",
-                "FISH CAUGHT", "ANIMALS BRED",
-                "TRADES", "ITEMS CRAFTED"
+        roundedPanel(g, statsX, statsY, statsW, statsH,
+                Math.max(28, statsW / 12), 0xE51E174F);
+
+        String[][] labels = {
+                {"DEATHS", ""}, {"PLAYTIME", ""},
+                {"BLOCKS", "BROKEN"}, {"BLOCKS", "PLACED"},
+                {"MOB", "KILLS"}, {"PLAYER", "KILLS"},
+                {"DISTANCE", "WALKED"}, {"JUMPS", ""},
+                {"FISH", "CAUGHT"}, {"ANIMALS", "BRED"},
+                {"TRADES", ""}, {"ITEMS", "CRAFTED"}
         };
+        String[] icons = {"✚", "◷", "▦", "▧", "♟", "⚔", "↗", "➤", "≈", "♥", "▤", "▧"};
         String[] values = {
                 Integer.toString(customStat(minecraft, Stats.DEATHS)),
                 playTime(minecraft),
@@ -313,21 +379,29 @@ public final class DigidawMenuScreen extends Screen {
                 Integer.toString(totalItemsCrafted(minecraft))
         };
 
-        int innerX = statsX + statsW * 6 / 100;
-        int innerY = statsY + statsH * 9 / 100;
-        int columnGap = Math.max(12, statsW * 3 / 100);
+        int innerX = statsX + statsW * 68 / 1000;
+        int innerY = statsY + statsH * 92 / 1000;
+        int columnGap = statsW * 70 / 1000;
         int cardW = (statsW - (innerX - statsX) * 2 - columnGap) / 2;
-        int rowGap = Math.max(10, statsH * 3 / 100);
-        int cardH = (statsH - (innerY - statsY) - statsH * 7 / 100 - rowGap * 5) / 6;
-        cardH = Math.max(34, cardH);
+        int rowGap = statsH * 38 / 1000;
+        int cardH = (statsH - (innerY - statsY) - statsH * 82 / 1000 - rowGap * 5) / 6;
+        cardH = Math.max(36, cardH);
 
         for (int i = 0; i < labels.length; i++) {
             int col = i % 2;
             int row = i / 2;
             int x = innerX + col * (cardW + columnGap);
             int y = innerY + row * (cardH + rowGap);
-            drawStatCard(g, x, y, cardW, cardH, labels[i], values[i]);
+            drawProfileStat(g, x, y, cardW, cardH, icons[i],
+                    labels[i][0], labels[i][1], values[i]);
         }
+
+        // Close icon is part of the supplied visual; the invisible hitbox is in init().
+        roundedPanel(g, width * 939 / 1000, height * 18 / 1000,
+                width * 45 / 1000, height * 88 / 1000,
+                Math.max(24, width * 23 / 1000), 0xFF45208F);
+        g.centeredText(font, "✖", width * 961 / 1000,
+                height * 48 / 1000, 0xFFFFFFFF);
     }
 
     private void drawIdentityCardOnMain(GuiGraphicsExtractor g, Minecraft minecraft,
