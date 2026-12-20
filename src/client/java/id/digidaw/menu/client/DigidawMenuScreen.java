@@ -220,10 +220,6 @@ public final class DigidawMenuScreen extends Screen {
             int itemY = y + (size - 16) / 2;
             g.item(stack, itemX, itemY);
             g.itemDecorations(font, stack, itemX, itemY);
-            if (minecraft.player != null && x <= minecraft.mouseHandler.xpos()
-                    && minecraft.mouseHandler.xpos() <= x + size) {
-                // Tooltip is handled by the normal inventory screen; the slot stays visual here.
-            }
         }
     }
 
