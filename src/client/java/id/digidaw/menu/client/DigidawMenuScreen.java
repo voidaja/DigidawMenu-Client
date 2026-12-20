@@ -291,8 +291,9 @@ public final class DigidawMenuScreen extends Screen {
             // Coordinates are the exact centers of the four armor wells in the supplied PNG.
             int[] armorX = {width * 85 / 1000, width * 184 / 1000,
                     width * 85 / 1000, width * 184 / 1000};
-            int[] armorY = {height * 382 / 1000, height * 382 / 1000,
-                    height * 535 / 1000, height * 535 / 1000};
+            // Lift the icons slightly so they sit visually centered in the four armor wells.
+            int[] armorY = {height * 366 / 1000, height * 366 / 1000,
+                    height * 507 / 1000, height * 507 / 1000};
             EquipmentSlot[] slots = {
                     EquipmentSlot.HEAD, EquipmentSlot.CHEST,
                     EquipmentSlot.LEGS, EquipmentSlot.FEET
@@ -314,8 +315,9 @@ public final class DigidawMenuScreen extends Screen {
             // Keep the full player visible and leave breathing room around the model.
             int previewLeft = width * 28 / 100;
             int previewRight = width * 55 / 100;
-            int previewTop = height * 8 / 100;
-            int previewBottom = height * 76 / 100;
+            // Shift the preview bounds down a little without changing the model scale.
+            int previewTop = height * 10 / 100;
+            int previewBottom = height * 78 / 100;
             // The inventory renderer's scale is larger than the model's visible pixel height.
             // A fixed cap prevents the player from being cropped on high-resolution screens.
             int previewSize = Math.min(250, Math.max(110, height * 28 / 100));
