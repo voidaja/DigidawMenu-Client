@@ -196,6 +196,16 @@ public final class DigidawMenuScreen extends Screen {
                 .sum();
     }
 
+    private String formatPlayTicks(int ticks) {
+        long minutes = Math.max(0L, ticks) / 20L / 60L;
+        return (minutes / 60L) + "h " + (minutes % 60L) + "m";
+    }
+
+    private String formatDistance(int centimeters) {
+        return String.format(java.util.Locale.ROOT, "%.1f km",
+                Math.max(0, centimeters) / 100000.0);
+    }
+
     private String playTime(Minecraft minecraft) {
         long minutes = customStat(minecraft, Stats.PLAY_TIME) / 20L / 60L;
         return (minutes / 60) + "h " + (minutes % 60) + "m";
@@ -346,20 +356,41 @@ public final class DigidawMenuScreen extends Screen {
 
         // The supplied background already contains all labels, icons and pill shapes.
         // Draw values only, aligned to the right side of each statistic pill.
-        String[] values = {
-                Integer.toString(customStat(minecraft, Stats.DEATHS)),
-                playTime(minecraft),
-                Integer.toString(totalBlocksMined(minecraft)),
-                Integer.toString(totalBlocksPlaced(minecraft)),
-                Integer.toString(customStat(minecraft, Stats.MOB_KILLS)),
-                Integer.toString(customStat(minecraft, Stats.PLAYER_KILLS)),
-                distance(minecraft),
-                Integer.toString(customStat(minecraft, Stats.JUMP)),
-                Integer.toString(customStat(minecraft, Stats.FISH_CAUGHT)),
-                Integer.toString(customStat(minecraft, Stats.ANIMALS_BRED)),
-                Integer.toString(customStat(minecraft, Stats.TRADED_WITH_VILLAGER)),
-                Integer.toString(totalItemsCrafted(minecraft))
-        };
+        ProfileStatsPayload serverStats = ProfileStatsData.get();
+        String[] values;
+        if (serverStats != null) {
+            // Values supplied by the DigidawMenu server plugin for this logged-in player.
+            values = new String[] {
+                    Integer.toString(serverStats.deaths()),
+                    formatPlayTicks(serverStats.playTicks()),
+                    Integer.toString(serverStats.blocksBroken()),
+                    Integer.toString(serverStats.blocksPlaced()),
+                    Integer.toString(serverStats.mobKills()),
+                    Integer.toString(serverStats.playerKills()),
+                    formatDistance(serverStats.distanceWalkedCm()),
+                    Integer.toString(serverStats.jumps()),
+                    Integer.toString(serverStats.fishCaught()),
+                    Integer.toString(serverStats.animalsBred()),
+                    Integer.toString(serverStats.trades()),
+                    Integer.toString(serverStats.itemsCrafted())
+            };
+        } else {
+            // Fallback for singleplayer or servers that do not have the DigidawMenu plugin.
+            values = new String[] {
+                    Integer.toString(customStat(minecraft, Stats.DEATHS)),
+                    playTime(minecraft),
+                    Integer.toString(totalBlocksMined(minecraft)),
+                    Integer.toString(totalBlocksPlaced(minecraft)),
+                    Integer.toString(customStat(minecraft, Stats.MOB_KILLS)),
+                    Integer.toString(customStat(minecraft, Stats.PLAYER_KILLS)),
+                    distance(minecraft),
+                    Integer.toString(customStat(minecraft, Stats.JUMP)),
+                    Integer.toString(customStat(minecraft, Stats.FISH_CAUGHT)),
+                    Integer.toString(customStat(minecraft, Stats.ANIMALS_BRED)),
+                    Integer.toString(customStat(minecraft, Stats.TRADED_WITH_VILLAGER)),
+                    Integer.toString(totalItemsCrafted(minecraft))
+            };
+        }
 
         int[] rowCenters = {
                 height * 247 / 1000, height * 353 / 1000,
