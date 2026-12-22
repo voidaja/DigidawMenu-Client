@@ -5,6 +5,9 @@ import com.mojang.blaze3d.platform.InputConstants;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.fabricmc.fabric.api.resource.v1.pack.PackActivationType;
@@ -24,6 +27,18 @@ public final class DigidawMenuClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+
+        // Register the server-to-client profile statistics payload.
+        PayloadTypeRegistry.clientboundPlay().register(
+                ProfileStatsPayload.TYPE, ProfileStatsPayload.CODEC
+        );
+        ClientPlayNetworking.registerGlobalReceiver(
+                ProfileStatsPayload.TYPE,
+                (payload, context) -> ProfileStatsData.update(payload)
+        );
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) ->
+                ProfileStatsData.clear()
+        );
 
         // Automatically enable DigidawMenu resource pack
         ResourceLoader.registerBuiltinPack(
